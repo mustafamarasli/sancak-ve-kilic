@@ -1,0 +1,42 @@
+# DECISION_LOG
+
+| Kimlik | Tarih | Karar | Gerekçe | Kaynak |
+|---|---|---|---|---|
+| D-001 | 2026-12-08 | Platform: Babylon.js tabanlı PWA, iPhone 17 Pro Max hedef cihaz | Mac/Apple hesabı gerektirmez; kullanıcının diğer oyunlarıyla aynı altyapı | Anket 1 |
+| D-002 | 2026-12-08 | Tema: tarihî, çok medeniyetli, çağ atlamalı RTS | AoE türünün özü | Anket 1 |
+| D-003 | 2026-12-08 | Modlar: AI'a karşı serbest savaş, kampanya, online çok oyunculu | Kullanıcı seçimi | Anket 1 |
+| D-004 | 2026-12-08 | Fetih haritası modu kapsam dışı | Seçilmedi | Anket 1 |
+| D-005 | 2026-12-08 | Görsel: stilize (low-poly, optimize) 3D, hedef ~200 eşzamanlı birim, 60 FPS hedefi | Telefonda akıcılık | Anket 1 |
+| D-006 | 2026-12-08 | MVP = AI'a karşı serbest savaş; kampanya ve online sonraki fazlar (önerilen, Anket 6'da kesinleşecek) | Teslim edilebilir ilk sürüm | Önerilen |
+| D-007 | 2026-12-08 | İsim, logo, asset ve metinler tamamen özgün olacak; "Age of Empires" adı/görselleri kullanılmayacak | Marka hakkı | Zorunlu kural |
+| D-008 | 2026-12-08 | Oyun adı: Sancak ve Kılıç | Kullanıcı seçimi | Anket 2 |
+| D-009 | 2026-12-08 | Medeniyetler (6): Osmanlılar, İngilizler, Fransızlar, Moğollar, Çinliler, Romalılar | Kullanıcı seçimi (önerilen 4'lü liste yerine) | Anket 2 |
+| D-010 | 2026-12-08 | Romalılar farklı dönemden olsa da aynı 4 çağ sistemine uyarlanır (oyun içi tarih serbestliği) | Tek çağ sistemiyle tutarlılık | Tasarım notu (önerilen) |
+| D-011 | 2026-12-08 | 4 çağ: Kuruluş → Feodal → Kale → İmparatorluk | Kullanıcı seçimi | Anket 2 |
+| D-012 | 2026-12-08 | Kaynaklar: yiyecek, odun, taş, altın; nüfus 200 | Kullanıcı seçimi | Anket 2 |
+| D-013 | 2026-12-08 | Kontrol: seç modu + hızlı butonlar, iki parmakla kamera | Kullanıcı seçimi | Anket 3 |
+| D-014 | 2026-12-08 | Haritalar: rastgele üretim, 5 tip × 3 boy | Kullanıcı seçimi | Anket 3 |
+| D-015 | 2026-12-08 | Savaş sisi ve kaydet/devam et var; oyun hızı/duraklatma ve diplomasi/ticaret kapsam dışı | Kullanıcı seçimi | Anket 3 |
+| D-016 | 2026-12-08 | Uygulama arka plana geçince otomatik kayıt | Duraklatma olmadığı için kesinti koruması | Önerilen |
+| D-017 | 2026-12-08 | Arayüz: yalnız Türkçe, parşömen/ahşap tema | Kullanıcı seçimi | Anket 3 |
+| D-018 | 2026-12-08 | Kampanya: Osmanlı, 8 görev, metin + görsel ara sahne | Kullanıcı seçimi | Anket 4 |
+| D-019 | 2026-12-08 | Online: 1v1, 2v2, 3v3 (en çok 6 oyuncu) | Kullanıcı seçimi | Anket 4 |
+| D-020 | 2026-12-08 | Online katılım oda kodu ile, boş koltuğa AI; eşleşme/sıralama yok | Kullanıcı biçim belirtmedi; önerilen oda kodu varsayılan olarak kabul edildi | Varsayılan olarak kabul edildi |
+| D-021 | 2026-12-08 | Sunucu: Cloudflare Workers + Durable Objects + D1; hesap (kullanıcı adı/şifre), arkadaş listesi, maç geçmişi | Kullanıcı seçimi | Anket 4 |
+| D-022 | 2026-12-08 | Şifre hash: PBKDF2 (Web Crypto, Workers'ta yerleşik) | Ek bağımlılık gerektirmez | Önerilen |
+| D-023 | 2026-12-08 | AI: 4 seviye (Kolay/Orta/Zor/Uzman), hilesiz | Kullanıcı seçimi | Anket 4 |
+| D-024 | 2026-12-08 | Ses: medeniyete özel müzik + medeniyet dilinde birim seslendirmesi | Kullanıcı seçimi | Anket 5 |
+| D-025 | 2026-12-08 | Modeller: CC0 paketleri (Quaternius, Kenney) + kodla üretilen yedek modeller | Kullanıcı seçimi | Anket 5 |
+| D-026 | 2026-12-08 | Şifre kurtarma yok; kayıt ekranında uyarı | Kullanıcı seçimi | Anket 5 |
+| D-027 | 2026-12-08 | Otonom teslimat tüm fazları kapsar (AI modu → kampanya → online) | Kullanıcı seçimi | Anket 5 |
+| D-028 | 2026-12-08 | Yayın: açık repo mustafamarasli/sancak-ve-kilic + GitHub Pages | Kullanıcı seçimi | Anket 6 |
+| D-029 | 2026-12-08 | Test: otomatik (Vitest + Playwright WebKit); iPhone kontrol listesi teslimat raporunda, kodlayıcı beklemez | Kullanıcı seçimi | Anket 6 |
+| D-030 | 2026-12-08 | Moğollar ve Romalılar: kelimesiz CC0 nara/efekt sesleri | Kullanıcı seçimi | Anket 6 |
+| D-031 | 2026-12-08 | Teknoloji yığını ve sürümler TECHNOLOGY_STACK.md'deki gibi | Varsayılan olarak kabul edildi | Anket 6 |
+| D-032 | 2026-12-08 | Kodlayıcı GitHub'a push etmez: repo'ya hazır ZIP + GitHub Actions dağıtım dosyası + Cloudflare deploy talimatı üretir; push/deploy "Kullanıcının yapması gerekenler"de | Otonom oturumda hesap erişimi garanti değil | Önerilen (otonom engeli önleme) |
+| D-033 | 2026-12-08 | Oturum: durumsuz HMAC imzalı belirteç, ayrı oturum tablosu yok | Basitlik, D1 yükü yok | Onerilen (v1.0.0) |
+| D-034 | 2026-12-08 | Sim 20 tick/sn, 1/1000 karo tamsayı konum, mulberry32 RNG | Lockstep determinizmi | Onerilen (v1.0.0) |
+| D-035 | 2026-12-08 | Harita boyları 64²/96²/128² karo | Telefonda performans | Onerilen (v1.0.0) |
+| D-036 | 2026-12-08 | Birim/bina/medeniyet sayıları FUNCTIONAL_REQUIREMENTS tablosundaki gibi (özgün denge) | Anketlerde belirtilmedi | Onerilen (v1.0.0) |
+| D-037 | 2026-12-08 | Modeller önce kodla üretilen low-poly; CC0 GLB Faz 4'te eklenir | Ağ/indirme bağımlılığı olmadan oynanabilir MVP | Onerilen (v1.0.0) |
+| D-038 | 2026-12-08 | Kod sunucuda `/home/ai/projeler/Sancak ve Kılıç` kökünde, yerel git; push yok (D-032) | Çalışma ortamı | Onerilen (v1.0.0) |

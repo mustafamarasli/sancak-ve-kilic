@@ -1,0 +1,31 @@
+# CHANGELOG
+
+## v0.1.0 — 2026-12-08
+- Paket iskeleti oluşturuldu
+- Anket 1 cevapları işlendi (platform, tema, modlar, grafik)
+- 16 açık soru kaydedildi
+
+## v0.2.0 — 2026-12-08
+- Anket 2 işlendi: ad, 6 medeniyet, 4 çağ, 4 kaynak/200 nüfus
+- Q-01…Q-04 kapandı
+
+## v0.3.0 — 2026-12-08
+- Anket 3 işlendi: kontrol, haritalar, sis/kayıt, Türkçe parşömen arayüz
+- Q-05…Q-07 kapandı
+
+## v0.4.0 — 2026-12-08
+- Anket 4 işlendi: Osmanlı kampanyası, 1v1/2v2/3v3 online, Cloudflare + hesap, 4 AI seviyesi
+- Q-08…Q-11 kapandı; Q-17 (şifre kurtarma) eklendi
+
+## v0.5.0 — 2026-12-08
+- Anket 5 işlendi: medeniyete özel ses, CC0 modeller, şifre kurtarma yok, tüm fazlar teslim
+- Q-12, Q-13, Q-15, Q-17 kapandı; Q-18, Q-19 eklendi
+
+## v0.6.0 — 2026-12-08
+- Anket 6 işlendi: yayın, test, Moğolca/Latince ses, teknoloji sürümleri
+- Tüm açık sorular kapandı
+
+## v1.0.0 — 2026-12-08
+- Mimari, modül tasarımı, dosya ağacı, D1 şeması kesinleşti
+- Birim/bina/teknoloji/medeniyet tabloları, AC-01…AC-21
+- TASK_QUEUE: 32 görev (4 faz), DoD, varsayılanlar, otonom protokol, test planı, kurulum belgeleri

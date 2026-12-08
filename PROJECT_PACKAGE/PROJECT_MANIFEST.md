@@ -1,0 +1,9 @@
+# PROJECT_MANIFEST
+
+- Sürüm: v1.0.0 (2026-12-08)
+- Aşama: B — otonom uygulamaya hazır
+- Açık soru: 0
+- Görev sayısı: 32 (Faz 1: 16, Faz 2: 5, Faz 3: 6, Faz 4: 5)
+- Kabul ölçütü: AC-01 … AC-21
+
+Klasörler: 00_PROJECT_OVERVIEW, 01_REQUIREMENTS, 02_ARCHITECTURE, 03_DESIGN, 04_DEVELOPMENT, 05_CLAUDE_INSTRUCTIONS, 06_TESTING, 07_DOCUMENTATION, 08_PROJECT_HISTORY.

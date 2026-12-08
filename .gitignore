@@ -1,0 +1,13 @@
+# --- ClaudePanel gizlilik kurallari ---
+.env
+.env.*
+!.env.example
+secrets/
+*.session
+*.session-journal
+*.pem
+*.key
+*.p12
+*.pfx
+*.kdbx
+anahtar-yedegi.enc
