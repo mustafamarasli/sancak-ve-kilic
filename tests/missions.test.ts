@@ -13,7 +13,10 @@ const isArmyCommand = (state: GameState, command: Command) => 'units' in command
 function assault(types: readonly string[], size: number): Script {
   return (state, commands) => {
     const soldiers = army(state);
-    const target = state.entities.find(e => e.kind === 'building' && e.owner !== 0 && types.includes(e.type));
+    let target: (typeof state.entities)[number] | undefined;
+    for (const type of types) {
+      target ??= state.entities.find(e => e.kind === 'building' && e.owner !== 0 && e.type === type);
+    }
     if (!target || soldiers.length < size || state.tick % 20) return commands;
     const idle = soldiers.filter(unit => unit.order?.kind !== 'attack').map(unit => unit.id);
     if (!idle.length) return commands.filter(command => !isArmyCommand(state, command));
@@ -58,6 +61,36 @@ describe('AC-16 görev betikleri (1–4): zafer koşulu gerçek oyunda tetikleni
   }, 240_000);
 
   test.each([1, 2, 3, 4])('%i: AI açıkken ilk 5 dakika hatasız ve kayıpsız oynanır', id => {
+    const { status } = playMission(id, 5);
+    expect(status.result).not.toBe('lost');
+  }, 120_000);
+});
+
+describe('AC-16 görev betikleri (5–8): zafer koşulu gerçek oyunda tetiklenir', () => {
+  test('5 Niğbolu: merkez 15 dakika savunulur', () => {
+    const defend: Script = (state, commands) => commands.filter(command => !isArmyCommand(state, command));
+    const { status, minutes } = playMission(5, 20, { passive: true, script: defend });
+    expect(status).toMatchObject({ result: 'won', objectives: [{ done: true }] });
+    expect(minutes).toBe(15);
+  }, 240_000);
+
+  test('6 Ankara Sonrası Toparlanma: ekonomi hedefi tutturulur', () => {
+    const { status, minutes } = playMission(6, 25);
+    expect(status).toMatchObject({ result: 'won', objectives: [{ done: true }] });
+    expect(minutes).toBeLessThan(25);
+  }, 240_000);
+
+  test('7 Varna: iki ordu da yenilir', () => {
+    const { status } = playMission(7, 40, { passive: true, script: assault(['townCenter'], 12) });
+    expect(status).toMatchObject({ result: 'won', objectives: [{ done: true, detail: '0' }] });
+  }, 300_000);
+
+  test('8 İstanbul’un Fethi: surlar yıkılır, merkez alınır', () => {
+    const { status } = playMission(8, 30, { passive: true, script: assault(['stoneWall', 'townCenter'], 6) });
+    expect(status).toMatchObject({ result: 'won', objectives: [{ done: true }, { done: true }] });
+  }, 300_000);
+
+  test.each([5, 6, 7, 8])('%i: AI açıkken ilk 5 dakika hatasız ve kayıpsız oynanır', id => {
     const { status } = playMission(id, 5);
     expect(status.result).not.toBe('lost');
   }, 120_000);

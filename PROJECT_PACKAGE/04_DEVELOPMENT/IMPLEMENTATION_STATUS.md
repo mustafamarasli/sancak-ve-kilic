@@ -13,4 +13,5 @@
 | T-201 | tamamlandı | 2026-12-09 | Tetikleyici/hedef altyapısı, 8 görev tanımı, kampanya menüsü, hedef listesi, ilerleme kaydı. [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-201.md) |
 | T-202 | tamamlandı | 2026-12-09 | Kodla çizilen SVG ara sahneler + metin + Geç; giriş ve kapanış. [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-202.md) |
 | T-203 | tamamlandı | 2026-12-09 | Görev 1–4 betik testleri; çiftlik yığılma hatası (sim) ve AI kaynak keşfi düzeltildi. [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-203.md) |
-| T-204 ve sonrası | başlamadı | 2026-12-09 | Sırada T-204 görev 5–8 betik testleri. Codex `src/audio/sound.ts` taslağı commit dışı (T-402). |
+| T-204 | tamamlandı | 2026-12-09 | Görev 5–8 betik testleri. [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-204.md) |
+| T-205 ve sonrası | başlamadı | 2026-12-09 | Sırada T-205 Faz 2 kapanış. Codex `src/audio/sound.ts` taslağı commit dışı (T-402). |
