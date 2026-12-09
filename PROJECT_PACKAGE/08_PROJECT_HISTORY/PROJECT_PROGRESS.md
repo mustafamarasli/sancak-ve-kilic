@@ -24,4 +24,6 @@
 - Sıradaki: Mevcut Faz 1 kabul ve yerel teslim kanıtını `6978451` üzerinden doğrulamak.
 - 2026-12-09: `6978451` Faz 1 anlık görüntüsünde 57 Vitest testi, tür denetimi, lint ve derleme geçti. WebKit’te elle kayıt, dokunma, 30 saniyelik maç ve bitiş ekranı doğrulandı. Otomatik kayıt hazırlık kontrolü ve 200 birim çizim testi açık. [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-116.md#faz-1-yerel-teslim-denetimi)
 - Sıradaki: WebKit otomatik kayıt başlangıç kontrolünü çizim hızından bağımsız doğrulamak.
+- 2026-12-09: AC-11 otomatik kayıt ve Devam Et, HUD ve IndexedDB durumuna dayanan testle iPhone WebKit ve mobil Chromium’da geçti. [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-116.md#ac-11-otomatik-kayıt-doğrulaması)
+- Sıradaki: WebKit 200 birim çizim performansını profilleyip açık kabul testini doğrulamak.
 - 2026-12-09: Faz 4 (T-401…T-405) tamamlandı; Vitest 98, Playwright 15 geçti. Yayın, Cloudflare ve iPhone denemesi kullanıcıda ([teslim raporu](TESLIM_RAPORU.md)).

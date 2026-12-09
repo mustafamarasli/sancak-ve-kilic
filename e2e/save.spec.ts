@@ -6,17 +6,31 @@ test('AC-11: sayfa gizlenince otomatik kayıt yazılır ve Devam Et ile sürer',
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/?hizli');
-  await expect.poll(async () => (await stats(page))?.tick ?? 0).toBeGreaterThan(60);
+
+  const food = page.locator('[data-hud="food"]');
+  await expect(food).toHaveText('200');
+  await page.getByRole('button', { name: 'Merkez' }).click();
+  await page.getByRole('region', { name: 'Komutlar' }).getByRole('button', { name: /Köylü/ }).click();
+  await expect(food).toHaveText('150');
+
+  const savedFood = () => page.evaluate(async (path) => {
+    const { loadGame } = await import(path) as typeof import('../src/save/store');
+    return (await loadGame('oto'))?.state.players[0].stock.food;
+  }, '/src/save/store.ts');
+  expect(await savedFood()).toBeUndefined();
+
   await page.evaluate(() => {
     Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
     document.dispatchEvent(new Event('visibilitychange'));
+    Reflect.deleteProperty(document, 'visibilityState');
   });
-  const saved = (await stats(page))!.tick;
-  await page.waitForTimeout(500);
-  await page.goto('/');
+  await expect.poll(savedFood).toBe(150);
+
+  await page.getByRole('button', { name: 'Menü' }).click();
+  page.once('dialog', dialog => void dialog.accept());
+  await page.getByRole('button', { name: 'Ana menüye dön' }).click();
   await page.getByRole('button', { name: 'Devam Et' }).click();
-  await expect.poll(async () => (await stats(page))?.tick ?? 0).toBeGreaterThanOrEqual(saved - 2);
-  expect((await stats(page))!.units).toBeGreaterThanOrEqual(8);
+  await expect(food).toHaveText('150');
   expect(errors).toEqual([]);
 });
 
