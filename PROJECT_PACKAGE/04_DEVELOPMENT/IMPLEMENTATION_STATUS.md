@@ -22,3 +22,4 @@
 | T-403 | tamamlandı | 2026-12-09 | Logo, manifest, bağımlılıksız service worker, ağsız açılış (AC-19). [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-403.md) |
 | T-404 | tamamlandı | 2026-12-09 | Pages iş akışı, Oyun Kapısı (yayın derlemesi), AC-20 betiği, README. [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-404.md) |
 | T-405 | tamamlandı | 2026-12-09 | [Teslim raporu](../08_PROJECT_HISTORY/TESLIM_RAPORU.md): AC tablosu, iPhone kontrol listesi, kullanıcının yapması gerekenler. |
+| T-406 | tamamlandı | 2026-12-09 | Yayın: Worker + D1 (Cloudflare), Pages `gh-pages` şubesinden, CI yeşil (7e52ea7), Oyun Kapısı kataloğu. CI'de Worker test port çakışması düzeltildi. |
