@@ -53,3 +53,4 @@
 
 **Faz 3 (çevrimiçi + hesap) tamamlandı — 2026-12-09.** Yayın kullanıcıda: `worker/README.md`.
 - T-401 CC0 modeller: Kenney Castle Kit + Mini Characters, GLB kataloğu, birim yönü, yazılımsal çizicide kodla çizilen modellere düşme
+- T-402 Ses: sentez müzik ve efektler, birim cevapları ve nara, ses ayarları ekranı, Piper üretim betiği

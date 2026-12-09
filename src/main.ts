@@ -4,7 +4,9 @@ import type { MissionProgress } from './campaign/objectives';
 import { campaignStrings, strings } from './data/strings';
 import { defaultSkirmish, GameSession, type SessionStats } from './game/session';
 import { attachPointer } from './input/pointer';
-import { completedMissions, completeMission, listSaves, loadGame, saveGame, type SaveSlot } from './save/store';
+import { completedMissions, completeMission, listSaves, loadGame, readSettings, saveGame, writeSettings, type SaveSlot } from './save/store';
+import { sound } from './audio/sound';
+import { settingsScreen } from './ui/settings';
 import { TICKS_PER_SECOND } from './sim/fixed';
 import type { GameConfig, GameState } from './sim/types';
 import type { Point } from './sim/fixed';
@@ -30,6 +32,7 @@ interface DebugHooks {
   units(owner: number): { id: number; type: string }[];
   finish(winner: number): void;
   hash(): string | undefined;
+  sounds(): Record<string, number>;
   view(x: number, y: number, radius: number, angle?: number): void;
 }
 
@@ -78,6 +81,10 @@ function showMenu(): void {
       skirmish: () => skirmishSetup(screens, start, showMenu),
       campaign: showCampaign,
       online: () => showOnline(),
+      settings: () => settingsScreen(screens, sound.settings, settings => {
+        sound.settings = settings;
+        void writeSettings(settings).catch(() => undefined);
+      }, showMenu),
       saves: () => void savedList().then(list => savesScreen(screens, list, open, showMenu)),
       ...(saves.some(save => save.slot === 'oto') ? { resume: () => open('oto') } : {}),
     });
@@ -300,9 +307,14 @@ if (import.meta.env.DEV) {
       if (session) session.state.winner = winner;
     },
     hash: () => session && hashState(session.state),
+    sounds: () => ({ ...sound.played, running: sound.running ? 1 : 0 }),
     view: (x, y, radius, angle) => session?.renderer.view({ x: x * 1000, y: y * 1000 }, radius, angle),
   };
 }
+
+// Ses ayarları kayıttan; iOS'ta ses yalnız ilk dokunuştan sonra açılabilir.
+void readSettings().then(settings => { sound.settings = settings; }, () => undefined);
+for (const event of ['pointerdown', 'keydown'] as const) window.addEventListener(event, () => sound.unlock(), { capture: true });
 
 const params = new URLSearchParams(location.search);
 const armies = Number(params.get('ordu') ?? 0);

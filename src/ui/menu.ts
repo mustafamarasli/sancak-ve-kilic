@@ -8,15 +8,15 @@ export interface MenuHandlers {
   campaign(): void;
   saves(): void;
   online(): void;
+  settings(): void;
   resume?: () => void;
 }
 
 export function mainMenu(root: HTMLElement, handlers: MenuHandlers): void {
-  const soon = (label: string) => button(`${label} · ${strings.menu.soon}`, () => undefined, { disabled: '' });
   const items = [
     ...(handlers.resume ? [button(strings.menu.continue, handlers.resume)] : []),
     button(strings.menu.skirmish, handlers.skirmish),
-    button(strings.menu.campaign, handlers.campaign), button(strings.menu.online, handlers.online), button(strings.menu.saves, handlers.saves), soon(strings.menu.settings),
+    button(strings.menu.campaign, handlers.campaign), button(strings.menu.online, handlers.online), button(strings.menu.saves, handlers.saves), button(strings.menu.settings, handlers.settings),
   ];
   root.replaceChildren(el('main', { class: 'perde', 'aria-label': strings.gameTitle },
     el('section', { class: 'parsomen menu' }, el('h1', {}, strings.gameTitle), el('nav', {}, ...items))));

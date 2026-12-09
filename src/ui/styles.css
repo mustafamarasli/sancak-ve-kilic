@@ -482,3 +482,21 @@ input {
   align-items: center;
   gap: 6px;
 }
+
+.dikey-liste {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.kaydirici {
+  grid-template-columns: 8em 1fr 2.5em;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+}
+
+.kaydirici input {
+  min-height: 32px;
+  padding: 0;
+  accent-color: var(--ahsap);
+}

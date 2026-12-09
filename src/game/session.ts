@@ -13,6 +13,8 @@ import { updateVision } from '../sim/vision';
 import { createGame, step } from '../sim/world';
 import type { Lockstep } from '../net/lockstep';
 import { TICKS_PER_TURN } from '../net/protocol';
+import { SoundEvents } from '../audio/events';
+import { sound } from '../audio/sound';
 
 const MAX_STEPS_PER_FRAME = 5;
 const TURN_MS = TICK_MS * TICKS_PER_TURN;
@@ -48,6 +50,8 @@ export class GameSession {
   missionStatus?: MissionStatus;
   /** Çevrimiçi maçta diğer oyuncuların turu bekleniyor. */
   waiting = false;
+  private readonly sounds: SoundEvents;
+  private voiceLine = 0;
 
   /**
    * `net` verilirse çevrimiçi maç: durum lockstep çekirdeğinindir, komutlar sunucuya gider,
@@ -61,6 +65,8 @@ export class GameSession {
       this.checkMission();
     }
     this.controllers = net ? [] : aiControllers(this.state);
+    this.sounds = new SoundEvents(owner);
+    this.sounds.observe(this.state);
     this.renderer = new MatchRenderer(canvas);
     this.renderer.load(this.state, owner);
   }
@@ -68,6 +74,9 @@ export class GameSession {
   queue(command: Command): void {
     if (this.net) this.net.issue(command);
     else this.pending.push(command);
+    if (command.player !== this.owner) return;
+    sound.effect('command');
+    if ('units' in command) this.respond();
   }
 
   advance(): void {
@@ -76,6 +85,7 @@ export class GameSession {
     for (const ai of this.controllers) commands.push(...ai.think(this.state));
     step(this.state, commands);
     if (this.mission && this.state.winner === null) this.checkMission();
+    this.listen();
   }
 
   /** Görev hedefleri tick başına bir kez değerlendirilir; sonuç maçın kazananını belirler. */
@@ -91,6 +101,7 @@ export class GameSession {
     if (this.last < 0) this.last = now;
     this.accumulator += Math.min(250, now - this.last);
     this.last = now;
+    sound.music(this.state.players[this.owner].civilization);
     if (this.net) return this.frameOnline();
     let steps = 0;
     while (this.accumulator >= TICK_MS && steps < MAX_STEPS_PER_FRAME) {
@@ -103,12 +114,22 @@ export class GameSession {
     this.frames++;
   }
 
+  /** Durum farkından efektler (birim üretildi, bina bitti, hasar, çağ, maç sonu). */
+  private listen(): void {
+    for (const effect of this.sounds.observe(this.state)) sound.effect(effect);
+  }
+
+  private respond(): void {
+    sound.respond(this.state.players[this.owner].civilization, this.voiceLine++);
+  }
+
   /** Tur başına 100 ms; tur gelmediyse beklenir, birikmişse yetişmek için fazladan uygulanır. */
   private frameOnline(): void {
     const net = this.net!;
     let steps = 0;
     while ((this.accumulator >= TURN_MS || net.buffered > 3) && steps < MAX_STEPS_PER_FRAME) {
       if (!net.advance()) break;
+      this.listen();
       this.accumulator = Math.max(0, this.accumulator - TURN_MS);
       steps++;
     }
@@ -150,6 +171,10 @@ export class GameSession {
     if (intent.kind === 'select') {
       this.selected.clear();
       for (const id of intent.ids) this.selected.add(id);
+      if (intent.ids.length) {
+        sound.effect('select');
+        if (this.state.entities.some(entity => entity.id === intent.ids[0] && entity.kind === 'unit' && entity.owner === this.owner)) this.respond();
+      }
       return;
     }
     this.queue(intent.command);

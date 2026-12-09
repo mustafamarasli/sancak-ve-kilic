@@ -35,6 +35,10 @@ export const strings = {
   pause: {
     title: 'Menü', resume: 'Oyuna dön', quit: 'Ana menüye dön', confirmQuit: 'Oyun kaydedilmeden kapanacak. Emin misiniz?',
   },
+  settings: {
+    title: 'Ayarlar', music: 'Müzik', sfx: 'Efektler', voice: 'Birim sesleri', back: 'Geri',
+    voiceNote: 'Birim cevabı ses dosyası yoksa kelimesiz nara çalınır.',
+  },
   online: {
     title: 'Çevrimiçi', notConfigured: 'Çevrimiçi sunucu yapılandırılmamış. Yayın ayarında VITE_API_URL verilmeli.',
     username: 'Kullanıcı adı', phrase: 'Parola', login: 'Giriş', register: 'Kayıt ol', logout: 'Çıkış',
