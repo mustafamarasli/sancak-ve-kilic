@@ -12,3 +12,7 @@ secrets/
 *.kdbx
 anahtar-yedegi.enc
 _telefon_yuklemeleri/
+node_modules/
+dist/
+playwright-report/
+test-results/
