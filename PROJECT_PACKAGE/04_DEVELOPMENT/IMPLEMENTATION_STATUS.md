@@ -21,4 +21,4 @@
 | T-402 | tamamlandı | 2026-12-09 | Sentez müzik/efekt, birim cevabı (dosya yoksa nara), ses ayarları, Piper betiği (çalıştırılmadı, D-049). [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-402.md) |
 | T-403 | tamamlandı | 2026-12-09 | Logo, manifest, bağımlılıksız service worker, ağsız açılış (AC-19). [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-403.md) |
 | T-404 | tamamlandı | 2026-12-09 | Pages iş akışı, Oyun Kapısı (yayın derlemesi), AC-20 betiği, README. [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-404.md) |
-| T-405 | başlamadı | 2026-12-09 | Teslim raporu. |
+| T-405 | tamamlandı | 2026-12-09 | [Teslim raporu](../08_PROJECT_HISTORY/TESLIM_RAPORU.md): AC tablosu, iPhone kontrol listesi, kullanıcının yapması gerekenler. |

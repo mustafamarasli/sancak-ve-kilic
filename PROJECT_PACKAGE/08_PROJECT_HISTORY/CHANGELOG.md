@@ -56,3 +56,4 @@
 - T-402 Ses: sentez müzik ve efektler, birim cevapları ve nara, ses ayarları ekranı, Piper üretim betiği
 - T-403 PWA: logo, manifest, service worker, ağsız açılış
 - T-404 Yayın dosyaları: GitHub Pages iş akışı, Oyun Kapısı, AC-20 denetimi, README
+- T-405 Teslim raporu. **Faz 4 tamamlandı** (v1.0 kod tamam; yayın kullanıcıda)
