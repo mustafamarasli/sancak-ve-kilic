@@ -100,3 +100,32 @@ export const dataStrings = {
     romans: 'Romalılar',
   },
 } as const;
+
+export const campaignStrings = {
+  title: 'Osmanlı Kampanyası',
+  locked: 'Kilitli',
+  objectivesTitle: 'Hedefler',
+  missions: {
+    1: 'Söğüt’ün Kuruluşu',
+    2: 'Bursa Kuşatması',
+    3: 'Rumeli’ye Geçiş',
+    4: 'Kosova',
+    5: 'Niğbolu',
+    6: 'Ankara Sonrası Toparlanma',
+    7: 'Varna',
+    8: 'İstanbul’un Fethi',
+  },
+  objectives: {
+    villagers: '20 köylüye ulaş',
+    houses: '3 ev kur',
+    mill: 'Bir değirmen kur',
+    takeCity: 'Bursa’nın merkezini ele geçir',
+    bridgehead: 'Köprübaşını 10 dakika tut',
+    defeatArmy: 'Düşman ordusunu yen',
+    defend: 'Merkezi 15 dakika savun',
+    economy: '1000 yiyecek, 800 odun, 300 altın topla',
+    twoArmies: 'İki haçlı ordusunu da yen',
+    walls: 'Surları yık',
+    center: 'Şehrin merkezini al',
+  },
+} as const;

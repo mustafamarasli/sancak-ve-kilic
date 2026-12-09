@@ -40,3 +40,4 @@
 - T-116 Faz 1 kapanış: AC-01…AC-15, AC-20, AC-21 doğrulandı (57 Vitest + 6 Playwright)
 
 **Faz 1 (AI'a karşı serbest savaş) tamamlandı — 2026-12-09.**
+- T-201 kampanya görev altyapısı: tetikleyiciler, hedef listesi, sıralı görev kilidi

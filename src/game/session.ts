@@ -1,4 +1,6 @@
 import { aiControllers, type AiController } from '../ai/controller';
+import { mission, type MissionDefinition } from '../campaign/missions';
+import { evaluate, type MissionProgress, type MissionStatus } from '../campaign/objectives';
 import { boxIntent, tapIntent } from '../input/touch';
 import { MatchRenderer } from '../render/match';
 import { buildings, type BuildingId } from '../data/buildings';
@@ -37,8 +39,15 @@ export class GameSession {
   private readonly resize = () => this.renderer.engine.resize();
   mode: InputMode = { kind: 'normal' };
 
-  constructor(canvas: HTMLCanvasElement, source: GameConfig | GameState, readonly owner = 0) {
+  readonly mission?: { definition: MissionDefinition; progress: MissionProgress };
+  missionStatus?: MissionStatus;
+
+  constructor(canvas: HTMLCanvasElement, source: GameConfig | GameState, readonly owner = 0, progress?: MissionProgress) {
     this.state = 'tick' in source ? source : createGame(source);
+    if (progress) {
+      this.mission = { definition: mission(progress.id), progress };
+      this.checkMission();
+    }
     this.controllers = aiControllers(this.state);
     this.renderer = new MatchRenderer(canvas);
     this.renderer.load(this.state, owner);
@@ -53,6 +62,16 @@ export class GameSession {
     this.pending = [];
     for (const ai of this.controllers) commands.push(...ai.think(this.state));
     step(this.state, commands);
+    if (this.mission && this.state.winner === null) this.checkMission();
+  }
+
+  /** Görev hedefleri tick başına bir kez değerlendirilir; sonuç maçın kazananını belirler. */
+  private checkMission(): void {
+    const { definition, progress } = this.mission!;
+    const status = this.missionStatus = evaluate(this.state, definition.objectives, progress, definition.protect);
+    const team = this.state.players[this.owner].team;
+    if (status.result === 'won') this.state.winner = team;
+    else if (status.result === 'lost') this.state.winner = this.state.players.find(player => player.team !== team)!.team;
   }
 
   frame(now: number): void {

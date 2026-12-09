@@ -1,5 +1,5 @@
 import { buildings } from '../data/buildings';
-import { dataStrings, strings } from '../data/strings';
+import { campaignStrings, dataStrings, strings } from '../data/strings';
 import type { GameSession } from '../game/session';
 import { drawMinimap } from '../render/match';
 import { isComplete } from '../sim/entities';
@@ -27,6 +27,7 @@ export interface HudHandlers {
   quit(): void;
   save(slot: SaveSlot): Promise<void>;
   saves(): Promise<SaveSummary[]>;
+  ended?: (won: boolean) => void;
 }
 
 /** Oyun içi arayüz: üst şerit, hızlı düğmeler, mini harita, seçim kartı, komut paneli, menü ve bitiş ekranı. */
@@ -43,6 +44,8 @@ export class Hud {
   private readonly placement = el('div', { class: 'yerlestir parsomen' });
   private readonly hint = el('p', { class: 'ipucu' });
   private readonly overlay = el('div', { class: 'perde katman' });
+  private readonly goals = el('section', { class: 'hedefler parsomen', 'aria-label': campaignStrings.objectivesTitle });
+  private goalsKey = '';
   private panelKey = '-';
   private cardKey = '-';
   private page = 0;
@@ -90,7 +93,8 @@ export class Hud {
     this.selectionBox.hidden = true;
     this.overlay.hidden = true;
     this.root = el('div', { class: 'hud' }, top, quick, el('div', { class: 'harita-cercevesi' }, this.minimap),
-      this.card, this.panel, this.placement, this.selectionBox, this.overlay);
+      this.card, this.panel, this.placement, this.goals, this.selectionBox, this.overlay);
+    this.goals.hidden = !session.mission;
   }
 
   mount(parent: HTMLElement): void {
@@ -116,10 +120,22 @@ export class Hud {
       this.panelKey = '-';
       this.cardKey = '-';
     }
+    this.renderGoals();
     this.renderPlacement();
     this.renderPanel();
     this.renderCard();
     if (state.winner !== null && !this.ended) this.showEnd();
+  }
+
+  private renderGoals(): void {
+    const status = this.session.missionStatus;
+    if (!status) return;
+    const key = JSON.stringify(status.objectives);
+    if (key === this.goalsKey) return;
+    this.goalsKey = key;
+    this.goals.replaceChildren(el('h2', {}, campaignStrings.objectivesTitle), el('ul', {},
+      ...status.objectives.map(goal => el('li', { class: goal.done ? 'tamam' : '' },
+        `${goal.done ? '✓' : '•'} ${goal.label}${goal.done || !goal.detail ? '' : ` (${goal.detail})`}`))));
   }
 
   private renderPlacement(): void {
@@ -253,6 +269,7 @@ export class Hud {
     const { state, owner } = this.session;
     const player = state.players[owner];
     const won = state.winner === player.team;
+    this.handlers.ended?.(won);
     const collected = resourceKeys.reduce((sum, key) => sum + player.collected[key], 0);
     this.overlay.hidden = false;
     this.overlay.replaceChildren(el('section', { class: 'parsomen menu bitis', role: 'dialog',

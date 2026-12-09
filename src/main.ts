@@ -1,12 +1,15 @@
-import { strings } from './data/strings';
+import { startMission } from './campaign/missions';
+import type { MissionProgress } from './campaign/objectives';
+import { campaignStrings, strings } from './data/strings';
 import { defaultSkirmish, GameSession, type SessionStats } from './game/session';
 import { attachPointer } from './input/pointer';
-import { listSaves, loadGame, saveGame, type SaveSlot } from './save/store';
+import { completedMissions, completeMission, listSaves, loadGame, saveGame, type SaveSlot } from './save/store';
 import { TICKS_PER_SECOND } from './sim/fixed';
 import type { GameConfig, GameState } from './sim/types';
 import type { Point } from './sim/fixed';
 import { el } from './ui/dom';
 import { Hud } from './ui/hud';
+import { campaignScreen } from './ui/campaign';
 import { mainMenu, skirmishSetup } from './ui/menu';
 import { savesScreen } from './ui/saves';
 import './ui/styles.css';
@@ -49,7 +52,7 @@ function label(state: GameState): string {
 
 function open(slot: SaveSlot): void {
   loadGame(slot).then(save => {
-    if (save) start(save.state);
+    if (save) start(save.state, 0, save.mission);
     else window.alert(strings.saves.loadFailed);
   }, () => window.alert(strings.saves.loadFailed));
 }
@@ -63,22 +66,32 @@ function showMenu(): void {
     if (session) return;
     mainMenu(screens, {
       skirmish: () => skirmishSetup(screens, start, showMenu),
+      campaign: showCampaign,
       saves: () => void savedList().then(list => savesScreen(screens, list, open, showMenu)),
       ...(saves.some(save => save.slot === 'oto') ? { resume: () => open('oto') } : {}),
     });
   });
 }
 
-function start(source: GameConfig | GameState, armies = 0): void {
+function showCampaign(): void {
+  void completedMissions().catch(() => []).then(done => campaignScreen(screens, done, id => {
+    const { state, progress } = startMission(id);
+    start(state, 0, progress);
+  }, showMenu));
+}
+
+function start(source: GameConfig | GameState, armies = 0, progress?: MissionProgress): void {
   teardown?.();
   screens.replaceChildren();
   canvas!.hidden = false;
-  const current = session = new GameSession(canvas!, source);
+  const current = session = new GameSession(canvas!, source, 0, progress);
   if (armies > 0) {
     current.spawnArmies(Math.min(armies, 400));
     current.renderer.center({ x: current.state.map.width * 500, y: current.state.map.width * 500 });
   }
-  const save = (slot: SaveSlot) => saveGame(slot, label(current.state), current.state);
+  const missionId = current.mission?.definition.id as keyof typeof campaignStrings.missions | undefined;
+  const title = () => missionId ? `${campaignStrings.missions[missionId]} · ${label(current.state)}` : label(current.state);
+  const save = (slot: SaveSlot) => saveGame(slot, title(), current.state, current.mission?.progress);
   const autosave = () => {
     if (current.state.winner === null) void save('oto').catch(() => undefined);
   };
@@ -88,7 +101,13 @@ function start(source: GameConfig | GameState, armies = 0): void {
   const timer = window.setInterval(autosave, AUTOSAVE_MS);
   document.addEventListener('visibilitychange', hidden);
   window.addEventListener('pagehide', autosave);
-  const hud = new Hud(current, { quit: showMenu, save, saves: savedList });
+  const hud = new Hud(current, {
+    quit: () => (missionId ? showCampaign : showMenu)(),
+    save, saves: savedList,
+    ended: won => {
+      if (won && missionId) void completeMission(missionId).catch(() => undefined);
+    },
+  });
   const detach = attachPointer(current.renderer, {
     tap: point => {
       current.tap(point);

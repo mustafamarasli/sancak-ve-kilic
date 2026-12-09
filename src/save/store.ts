@@ -1,13 +1,11 @@
 import { deserialize, serialize } from '../sim/serialize';
+import type { MissionProgress } from '../campaign/objectives';
 import type { GameState } from '../sim/types';
 
 export type SaveSlot = 'oto' | '1' | '2' | '3' | '4' | '5';
 export const slots: SaveSlot[] = ['oto', '1', '2', '3', '4', '5'];
 
-export interface MissionProgress {
-  id: number;
-  heldTicks: number;
-}
+export type { MissionProgress };
 interface Save {
   slot: SaveSlot;
   date: number;
@@ -50,7 +48,7 @@ async function transaction<T>(store: string, mode: IDBTransactionMode, action: (
 }
 
 export async function saveGame(slot: SaveSlot, label: string, state: GameState, mission?: MissionProgress): Promise<void> {
-  const save: Save = { slot, label, date: Date.now(), data: serialize(state), mission: mission && { ...mission } };
+  const save: Save = { slot, label, date: Date.now(), data: serialize(state), mission: mission && structuredClone(mission) };
   await transaction('saves', 'readwrite', store => store.put(save));
 }
 
