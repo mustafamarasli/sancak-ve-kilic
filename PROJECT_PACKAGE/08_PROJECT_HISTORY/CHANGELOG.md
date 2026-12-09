@@ -29,3 +29,7 @@
 - Mimari, modül tasarımı, dosya ağacı, D1 şeması kesinleşti
 - Birim/bina/teknoloji/medeniyet tabloları, AC-01…AC-21
 - TASK_QUEUE: 32 görev (4 faz), DoD, varsayılanlar, otonom protokol, test planı, kurulum belgeleri
+
+## Kod — 2026-12-09
+- T-101 iskelet, T-102 veri tabloları
+- T-103…T-111 simülasyon çekirdeği ve AI (AC-01…AC-10, AC-14, AC-15 Vitest); AI kendini kapatma ve ekonomi dengesi hataları düzeltildi

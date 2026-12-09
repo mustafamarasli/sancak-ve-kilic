@@ -4,4 +4,5 @@
 |---|---|---|---|
 | T-101 | tamamlandı | 2026-12-09 | İskelet, tür denetimi, lint, 8 Vitest testi ve derleme doğrulandı. Oracle loopback üzerinde Chromium sahnesi doğrulandı. WebKit sistem bağımlılıkları cihaz uyumluluk testi için açık. [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-101.md) |
 | T-102 | tamamlandı | 2026-12-09 | Tür güvenli veri tabloları FR-04 ve FR-05 ile doğrulandı. 14 Vitest testi, tür denetimi, lint ve derleme geçti. [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-102.md) |
-| T-103 ve sonrası | başlamadı | 2026-12-09 | Sırada simülasyon çekirdeği var. |
+| T-103…T-111 | tamamlandı | 2026-12-09 | Sim çekirdeği, harita, yol, ekonomi, inşa, savaş, çağ, görüş, zafer ve 4 seviyeli AI. 46 Vitest testi; AC-07 3/3 tohum. Codex yazdı, Claude AI hatasını düzeltip kapattı. [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-103-111.md) |
+| T-112 ve sonrası | devam ediyor | 2026-12-09 | Codex render/giriş/kayıt/kampanya/ses taslakları commit dışı; sırada T-112 render. |
