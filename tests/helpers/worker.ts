@@ -21,14 +21,28 @@ async function freePort(): Promise<number> {
 
 export interface LocalWorker { url: string; stop(): Promise<void> }
 
-/** Worker'ı `wrangler dev --local` (Miniflare/workerd) ile geçici D1 deposunda başlatır. */
+/**
+ * Worker'ı `wrangler dev --local` (Miniflare/workerd) ile geçici D1 deposunda başlatır.
+ * Test dosyaları paralel koştuğundan iki workerd aynı anda port alabilir; açılmazsa yeniden dener.
+ */
 export async function startWorker(): Promise<LocalWorker> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await startWorkerOnce();
+    } catch (error) {
+      if (attempt >= 3) throw error;
+    }
+  }
+}
+
+async function startWorkerOnce(): Promise<LocalWorker> {
   const persist = mkdtempSync(join(tmpdir(), 'sancak-worker-'));
   const cwd = join(root, 'worker');
   const migrate = spawnSync(wrangler, ['d1', 'migrations', 'apply', 'sancak', '--local', '--persist-to', persist], { cwd, env, encoding: 'utf8' });
   if (migrate.status !== 0) throw new Error(`D1 göçü başarısız: ${migrate.stderr || migrate.stdout}`);
   const port = await freePort();
-  const child: ChildProcess = spawn(wrangler, ['dev', '--local', '--ip', '127.0.0.1', '--port', String(port),
+  const inspector = await freePort();
+  const child: ChildProcess = spawn(wrangler, ['dev', '--local', '--ip', '127.0.0.1', '--port', String(port), '--inspector-port', String(inspector),
     '--persist-to', persist, '--var', `OTURUM_IMZA:${TEST_IMZA}`, '--var', 'KAYIT_SINIRI:1000', '--show-interactive-dev-session=false'], { cwd, env });
   let log = '';
   child.stdout?.on('data', chunk => { log += chunk; });
@@ -38,7 +52,11 @@ export async function startWorker(): Promise<LocalWorker> {
     try {
       if ((await fetch(`${url}/api/health`)).ok) break;
     } catch { /* henüz açılmadı */ }
-    if (attempt > 120 || child.exitCode !== null) throw new Error(`wrangler dev açılmadı:\n${log}`);
+    if (attempt > 120 || child.exitCode !== null) {
+      child.kill('SIGTERM');
+      rmSync(persist, { recursive: true, force: true });
+      throw new Error(`wrangler dev açılmadı:\n${log}`);
+    }
     await new Promise(done => setTimeout(done, 250));
   }
   return {
