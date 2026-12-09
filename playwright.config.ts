@@ -8,6 +8,10 @@ export default defineConfig({
   projects: [{
     name: 'webkit-iphone',
     use: { ...devices['iPhone 15 Pro Max landscape'], browserName: 'webkit' },
+  }, {
+    // WebKit sistem kitaplıkları olmayan Linux sunucusunda dokunmatik mobil yedek.
+    name: 'chromium-mobil',
+    use: { ...devices['Pixel 7 landscape'], browserName: 'chromium' },
   }],
   webServer: {
     command: 'npm run dev -- --host 127.0.0.1 --port 5173 --strictPort',

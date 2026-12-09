@@ -33,3 +33,4 @@
 ## Kod — 2026-12-09
 - T-101 iskelet, T-102 veri tabloları
 - T-103…T-111 simülasyon çekirdeği ve AI (AC-01…AC-10, AC-14, AC-15 Vitest); AI kendini kapatma ve ekonomi dengesi hataları düzeltildi
+- T-112 render ve oyun döngüsü; modeller tek ağa birleştirildi (200 birim 37 kare/sn yazılım GPU)
