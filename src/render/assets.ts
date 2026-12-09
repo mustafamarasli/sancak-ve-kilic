@@ -45,8 +45,16 @@ function simple(scene: Scene, source: Material | null): StandardMaterial {
   if (!material) {
     material = new StandardMaterial(`model:${typeof cacheKey === 'string' ? cacheKey : texture?.name}`, scene);
     if (texture) material.diffuseTexture = texture;
+    // Normal haritası (yüzey kabartısı) korunur; glTF yön işaretleri PBR malzemeden aynen alınır.
+    const pbrFull = source as (Material & { bumpTexture?: BaseTexture | null; invertNormalMapX?: boolean; invertNormalMapY?: boolean }) | null;
+    if (pbrFull?.bumpTexture) {
+      material.bumpTexture = pbrFull.bumpTexture;
+      material.invertNormalMapX = !!pbrFull.invertNormalMapX;
+      material.invertNormalMapY = !!pbrFull.invertNormalMapY;
+    }
+    material.backFaceCulling = source?.backFaceCulling ?? true;
     // glTF renkleri doğrusal uzayda; standart malzeme gama uzayında bekler.
-    else material.diffuseColor = tone ? Color3.FromHexString(tone) : pbr?.albedoColor?.toGammaSpace() ?? Color3.White();
+    if (!texture) material.diffuseColor = tone ? Color3.FromHexString(tone) : pbr?.albedoColor?.toGammaSpace() ?? Color3.White();
     material.specularColor = Color3.Black();
     cache.set(cacheKey, material);
   }

@@ -7,20 +7,24 @@ import type { Entity } from '../src/sim/types';
 
 const root = resolve(import.meta.dirname, '../public/models');
 
-test('T-401: katalogdaki her GLB, CC0 lisansı ve dokusuyla public/models altında', () => {
+test('T-401: katalogdaki her model (GLB/glTF), CC0 lisansı ve dokusuyla public/models altında', () => {
   const files = catalogFiles();
   expect(files.length).toBeGreaterThanOrEqual(15);
   for (const file of files) {
     const path = join(root, file);
     expect(existsSync(path), file).toBe(true);
-    expect(readFileSync(path).subarray(0, 4).toString()).toBe('glTF');
     const kit = dirname(path);
-    expect(readFileSync(join(kit, 'License.txt'), 'utf8')).toContain('Creative Commons Zero, CC0');
-    // Dokulu kitlerde colormap yanında olmalı; Nature Kit dokusuz (malzeme renkli).
-    const header = readFileSync(path);
-    const json = JSON.parse(header.subarray(20, 20 + header.readUInt32LE(12)).toString()) as { images?: { uri?: string }[] };
-    for (const image of json.images ?? []) {
-      if (image.uri) expect(existsSync(join(kit, image.uri)), `${file} dokusu ${image.uri}`).toBe(true);
+    expect(readFileSync(join(kit, 'License.txt'), 'utf8')).toMatch(/Creative Commons Zero, CC0|CC0 1\.0 Universal/);
+    let json: { images?: { uri?: string }[]; buffers?: { uri?: string }[] };
+    if (file.endsWith('.gltf')) json = JSON.parse(readFileSync(path, 'utf8'));
+    else {
+      const header = readFileSync(path);
+      expect(header.subarray(0, 4).toString()).toBe('glTF');
+      json = JSON.parse(header.subarray(20, 20 + header.readUInt32LE(12)).toString());
+    }
+    // Dokular ve (glTF'de) ikili veri dosyası yanında olmalı; Nature Kit dokusuz (malzeme renkli).
+    for (const item of [...json.images ?? [], ...json.buffers ?? []]) {
+      if (item.uri) expect(existsSync(join(kit, item.uri)), `${file} -> ${item.uri}`).toBe(true);
     }
   }
 });

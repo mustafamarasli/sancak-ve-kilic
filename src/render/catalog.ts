@@ -2,7 +2,7 @@ import { units } from '../data/units';
 import type { Entity } from '../sim/types';
 
 /**
- * CC0 model kataloğu (Kenney; lisanslar `public/models/<set>/License.txt`).
+ * CC0 model kataloğu (Kenney ve Quaternius; lisanslar `public/models/<set>/License.txt`).
  * Dosya parçası GLB'dir; ölçü `fit` ile normalleştirilir: `footprint` en geniş yatay
  * kenarı, `height` yüksekliği `size` (karo) yapar. Konum/açı şablona işlenir.
  * `shape` parçaları kodla çizilir (takım rengi halkası, at).
@@ -16,6 +16,8 @@ const castle = (name: string) => `castle-kit/${name}.glb`;
 const people = (name: string) => `mini-characters/${name}.glb`;
 const town = (name: string) => `town-kit/${name}.glb`;
 const nature = (name: string) => `nature-kit/${name}.glb`;
+/** Quaternius Medieval Village MegaKit (CC0): gerçek PBR dokulu (sıva, tuğla, kiremit, ahşap) parçalar. */
+const village = (name: string) => `village-kit/${name}.gltf`;
 /** Kit ölçüsünde (1 birim = 1 hücre) parça; `size` ölçek çarpanıdır. */
 const piece = (file: string, size: number, x = 0, y = 0, z = 0, angle = 0): PartSpec =>
   ({ file, fit: 'scale', size, x, y, z, angle });
@@ -107,15 +109,93 @@ function tower(x: number, z: number, cell: number, mids: number, kind: 'square' 
   return parts;
 }
 
+/*
+ * Köy kiti ölçüleri metre: duvar 2 m genişlik, kat 3 m; çatı adı taban ölçüsünü verir (4x6 = 4 m × 6 m).
+ * glTF yükleyicisi sağ/sol el dönüşümünde x eksenini aynalar (kapı kanadı menteşesi buna göre).
+ * Duvarın dış yüzü yerel +z; `FACE` açısı onu istenen kenara çevirir.
+ */
+const WALL = 2;
+const STOREY = 3;
+const FACE = { south: 0, north: Math.PI, east: Math.PI / 2, west: -Math.PI / 2 } as const;
+const ROOFS = new Set(['4x4', '4x6', '6x6', '8x8']);
+
+interface VillageHall {
+  /** Duvar sayısı (x yönü, z yönü), kat, ölçek (metre → karo), merkez. */
+  w: 2 | 3 | 4; d: 2 | 3 | 4; floors?: number; scale: number; x?: number; z?: number;
+  /** Zemin kat taş/tuğla mı; üst katlar ahşap çatkılı sıva. */
+  stone?: boolean; chimney?: boolean;
+}
+
+/** Köy kiti binası: kapı önde ortada, pencereler, köşe dikmeleri, kiremit çatı. */
+function vhall(o: VillageHall): PartSpec[] {
+  const parts: PartSpec[] = [];
+  const s = o.scale;
+  const ox = o.x ?? 0;
+  const oz = o.z ?? 0;
+  const floors = o.floors ?? 1;
+  const W = o.w * WALL;
+  const D = o.d * WALL;
+  const at = (file: string, x: number, y: number, z: number, angle = 0) => piece(village(file), s, ox + x * s, y * s, oz + z * s, angle);
+  const door = Math.floor((o.w - 1) / 2);
+  // Duvar + açıklığını kapatan kapı kanadı ya da camlı pencere (ve açık kepenk).
+  type Kind = 'Straight' | 'Door' | 'Window' | 'Thin';
+  const side = (wall: (kind: Kind) => string, kind: Kind, x: number, y: number, z: number, angle: number): PartSpec[] => {
+    const list = [at(wall(kind), x, y, z, angle)];
+    if (kind === 'Door') list.push(at('Door_1_Round', x + 0.53, y, z, angle));
+    if (kind === 'Window') list.push(at('Window_Wide_Round1', x, y, z, angle), at('WindowShutters_Wide_Round_Open', x, y, z, angle));
+    if (kind === 'Thin') list.push(at('Window_Thin_Round1', x, y, z, angle));
+    return list;
+  };
+  for (let floor = 0; floor < floors; floor++) {
+    const y = floor * STOREY;
+    const brick = o.stone && floor === 0;
+    const wall = (kind: Kind) => brick
+      ? { Straight: 'Wall_UnevenBrick_Straight', Door: 'Wall_UnevenBrick_Door_Round', Window: 'Wall_UnevenBrick_Window_Wide_Round', Thin: 'Wall_UnevenBrick_Window_Thin_Round' }[kind]
+      : { Straight: 'Wall_Plaster_WoodGrid', Door: 'Wall_Plaster_Door_Round', Window: 'Wall_Plaster_Window_Wide_Round', Thin: 'Wall_Plaster_Window_Thin_Round' }[kind];
+    for (let i = 0; i < o.w; i++) {
+      const x = -W / 2 + WALL / 2 + i * WALL;
+      const front = floor === 0 && i === door ? 'Door' : 'Window';
+      parts.push(...side(wall, front, x, y, D / 2, FACE.south));
+      parts.push(...side(wall, i % 2 ? 'Thin' : 'Straight', x, y, -D / 2, FACE.north));
+    }
+    for (let i = 0; i < o.d; i++) {
+      const z = -D / 2 + WALL / 2 + i * WALL;
+      parts.push(...side(wall, i % 2 ? 'Straight' : 'Thin', W / 2, y, z, FACE.east));
+      parts.push(...side(wall, i % 2 ? 'Thin' : 'Straight', -W / 2, y, z, FACE.west));
+    }
+    for (const [cx, cz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) parts.push(at('Corner_Exterior_Wood', cx * W / 2, y, cz * D / 2));
+  }
+  const top = floors * STOREY;
+  const key = `${W}x${D}`;
+  // Çatı mahyası z boyunca; alınlık üçgenleri (sıva) mahyanın iki ucunu kapatır.
+  if (ROOFS.has(key)) {
+    parts.push(at(`Roof_RoundTiles_${key}`, 0, top, 0));
+    parts.push(at(`Roof_Front_Brick${W}`, 0, top, D / 2, FACE.south), at(`Roof_Front_Brick${W}`, 0, top, -D / 2, FACE.north));
+  } else {
+    parts.push(at(`Roof_RoundTiles_${D}x${W}`, 0, top, 0, Math.PI / 2));
+    parts.push(at(`Roof_Front_Brick${D}`, W / 2, top, 0, FACE.east), at(`Roof_Front_Brick${D}`, -W / 2, top, 0, FACE.west));
+  }
+  if (o.chimney) parts.push(at('Prop_Chimney', W / 2 - 0.8, top - 0.6, -D / 2 + 0.9));
+  return parts;
+}
+
+/** Köy kiti kulesi: taş gövde, üstte sivri kiremit külah. */
+function vtower(x: number, z: number, scale: number, floors: number): PartSpec[] {
+  return [
+    ...vhall({ w: 2, d: 2, floors, scale, x, z, stone: true }).filter(part => !('file' in part) || !part.file.includes('Roof_')),
+    piece(village('Roof_Tower_RoundTiles'), scale, x, floors * STOREY * scale, z),
+  ];
+}
+
 const buildingParts: Partial<Record<string, PartSpec[]>> = {
   townCenter: [
-    ...hall({ cols: 2, rows: 2, cell: 0.36, floors: 2, wall: 'stone', z: 0.08, chimney: true }),
-    ...tower(-0.34, 0.3, 0.26, 3),
-    ...tower(0.34, 0.3, 0.26, 3),
-    piece(town('stall-red'), 0.3, 0.1, 0, 0.42, Math.PI / 2),
-    flag(0.34, 1.32, 0.3, 0.9),
+    ...vhall({ w: 3, d: 3, floors: 2, scale: 0.105, z: -0.06, stone: true, chimney: true }),
+    ...vtower(-0.36, 0.3, 0.055, 4),
+    ...vtower(0.36, 0.3, 0.055, 4),
+    piece(village('Prop_Wagon'), 0.09, 0.08, 0, 0.44, Math.PI / 2),
+    flag(0.36, 1.22, 0.3, 0.9),
   ],
-  house: [...hall({ cols: 1, rows: 1, cell: 0.62, wall: 'wood', chimney: true }), flag(0.36, 0.9, 0.36, 0.55)],
+  house: [...vhall({ w: 2, d: 2, scale: 0.155, stone: true, chimney: true }), flag(0.38, 0.9, 0.38, 0.55)],
   lumberCamp: [
     ...[[-0.3, -0.2], [0.3, -0.2], [-0.3, 0.25], [0.3, 0.25]].map(([x, z]) => piece(town('pillar-wood'), 0.5, x, 0, z)),
     piece(town('roof-gable'), 0.6, 0, 0.5, 0.02, 0),
@@ -142,37 +222,35 @@ const buildingParts: Partial<Record<string, PartSpec[]>> = {
     piece(nature('crop_pumpkin'), 0.5, 0, 0.01, 0),
   ],
   barracks: [
-    ...hall({ cols: 2, rows: 2, cell: 0.4, wall: 'stone', roof: 'high' }),
-    piece(town('banner-red'), 0.4, 0.42, 0, 0.3, -Math.PI / 2),
-    flag(0.44, 0.95, -0.4, 0.7),
+    ...vhall({ w: 3, d: 2, floors: 2, scale: 0.115, z: -0.04, stone: true }),
+    piece(town('banner-red'), 0.4, 0.44, 0, 0.36, -Math.PI / 2),
+    flag(0.44, 1.05, -0.4, 0.7),
   ],
   archeryRange: [
-    ...hall({ cols: 2, rows: 1, cell: 0.4, wall: 'wood', z: -0.25 }),
-    ...[-0.36, 0, 0.36].map(x => piece(town('fence'), 0.34, x, 0, 0.38, -Math.PI / 2)),
+    ...vhall({ w: 2, d: 2, scale: 0.11, x: -0.2, z: -0.2 }),
+    ...[-0.3, 0.05].map(x => piece(village('Prop_WoodenFence_Single'), 0.17, x, 0, 0.42)),
     piece(town('stall-green'), 0.35, 0.32, 0, 0.12, Math.PI / 2),
-    flag(-0.44, 0.75, -0.42, 0.7),
+    flag(0.44, 0.75, -0.42, 0.7),
   ],
   stable: [
-    ...hall({ cols: 2, rows: 1, cell: 0.38, wall: 'wood', z: -0.27 }),
-    ...[-0.36, 0, 0.36].map(x => piece(town('fence'), 0.34, x, 0, 0.4, -Math.PI / 2)),
-    ...[-0.17, 0.17].map(z => piece(town('fence'), 0.34, -0.45, 0, z, Math.PI)),
-    ...[-0.17, 0.17].map(z => piece(town('fence'), 0.34, 0.45, 0, z, 0)),
-    piece(town('cart'), 0.34, 0.15, 0, 0.12, Math.PI / 2),
+    ...vhall({ w: 3, d: 2, scale: 0.105, z: -0.2 }),
+    ...[-0.33, 0, 0.33].map(x => piece(village('Prop_WoodenFence_Single'), 0.16, x, 0, 0.42)),
+    piece(village('Prop_Crate'), 0.15, 0.38, 0, 0.22),
+    piece(village('Prop_Crate'), 0.12, 0.26, 0, 0.26, 0.5),
     flag(-0.44, 0.75, -0.42, 0.7),
   ],
   blacksmith: [
-    ...hall({ cols: 2, rows: 1, cell: 0.42, wall: 'stone', z: -0.18, chimney: true }),
-    piece(town('overhang'), 0.42, -0.2, 0.02, 0.03, -Math.PI / 2),
-    piece(town('overhang'), 0.42, 0.22, 0.02, 0.03, -Math.PI / 2),
-    piece(nature('rock_smallA'), 0.8, 0.3, 0, 0.36),
+    ...vhall({ w: 2, d: 2, scale: 0.13, x: -0.08, z: -0.1, stone: true, chimney: true }),
+    piece(village('Prop_Crate'), 0.15, 0.36, 0, 0.32),
+    piece(nature('rock_smallA'), 0.8, 0.28, 0, 0.4),
     flag(-0.44, 0.78, -0.38, 0.7),
   ],
-  watchtower: [...tower(0, 0, 0.8, 2), flag(0, 3.05, 0, 0.6)],
+  watchtower: [...vtower(0, 0, 0.17, 3), flag(0, 2.65, 0, 0.6)],
   stoneWall: [{ file: castle('wall'), fit: 'footprint', size: 1 }],
   siegeWorkshop: [
-    ...hall({ cols: 2, rows: 1, cell: 0.42, wall: 'wood', z: -0.24, chimney: true }),
+    ...vhall({ w: 3, d: 2, scale: 0.105, z: -0.22, stone: true, chimney: true }),
     piece(castle('siege-ballista'), 0.24, -0.18, 0.05, 0.3),
-    piece(nature('log_stack'), 0.6, 0.32, 0, 0.32),
+    piece(village('Prop_Wagon'), 0.08, 0.3, 0, 0.42, Math.PI / 2),
     flag(0.44, 0.8, -0.42, 0.7),
   ],
   fortress: [

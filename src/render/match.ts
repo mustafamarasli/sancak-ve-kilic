@@ -24,24 +24,13 @@ import { flat, Models, teamColors } from './procedural/models';
 import { useModels } from './catalog';
 import { drawable } from './visibility';
 import { Decor } from './decor';
+import { buildTerrain, type Terrain } from './terrain';
 
 /** Mini harita renkleri (çimen, su, kaya, orman). */
 export const terrainColors = ['#819154', '#355b61', '#706c61', '#586e43'];
-/** Arazi boyası: taban rengi ve ton oynaması (çimen, su, kaya, orman); kıyı kumu ayrı. */
-const paint: [number, number, number, number][] = [
-  [112, 140, 70, 16], [52, 104, 128, 6], [128, 122, 108, 14], [78, 108, 56, 14],
-];
-const sand: [number, number, number] = [184, 168, 120];
 const fogColors = ['rgb(14,17,20)', 'rgba(14,18,24,0.5)'];
 const HAZE = new Color4(0.055, 0.067, 0.078, 1);
 const SUN = new Vector3(-0.55, -1, 0.42).normalize();
-
-/** Tohumlu, kare başına sabit sözde rastgele 0..1. */
-function noise(x: number, y: number, salt = 0): number {
-  let h = Math.imul(x * 73856093 ^ y * 19349663 ^ salt * 83492791, 1274126177);
-  h = Math.imul(h ^ (h >>> 15), 2246822519);
-  return ((h ^ (h >>> 13)) >>> 0) / 4294967296;
-}
 
 interface Visual {
   parts: InstancedMesh[];
@@ -74,6 +63,7 @@ export class MatchRenderer {
   private shadows?: ShadowGenerator;
   private outskirts;
   private decor?: Decor;
+  private terrain?: Terrain;
   readonly modelsReady: Promise<void>;
 
   constructor(readonly canvas: HTMLCanvasElement) {
@@ -116,9 +106,8 @@ export class MatchRenderer {
     outskirts.emissiveColor = Color3.FromHexString('#0e1114');
     this.outskirts.position.y = -0.02;
     this.outskirts.isPickable = false;
-    this.ground = CreateGround('terrain', { width: 1, height: 1 }, scene);
-    this.ground.material = flat(scene, '#ffffff');
-    this.ground.receiveShadows = true;
+    this.ground = CreateGround('seçim tabanı', { width: 1, height: 1 }, scene);
+    this.ground.isVisible = false;
     this.fog = new DynamicTexture('fog', 256, scene, false, Texture.BILINEAR_SAMPLINGMODE);
     this.fog.hasAlpha = true;
     const fogMaterial = flat(scene, '#ffffff');
@@ -191,10 +180,9 @@ export class MatchRenderer {
     this.outskirts.position.x = width / 2;
     this.outskirts.position.z = width / 2;
     this.outskirts.scaling.set(width * 6, 1, width * 6);
-    const color = this.paintTerrain(state);
-    const material = this.ground.material as ReturnType<typeof flat>;
-    material.diffuseTexture?.dispose();
-    material.diffuseTexture = color;
+    // Gerçek dokulu zemin ve su; `ground` yalnız seçim ve sis katmanı için görünmez taban.
+    this.terrain?.dispose();
+    this.terrain = buildTerrain(this.scene, state, import.meta.env.BASE_URL);
     this.previousState = state;
     this.fogTick = -1;
     this.buildMarker.setEnabled(false);
@@ -250,6 +238,7 @@ export class MatchRenderer {
     // Gölge kutusu kamera hedefini izler.
     const focus = this.camera.target;
     this.sun.position.set(focus.x - SUN.x * 70, -SUN.y * 70, focus.z - SUN.z * 70);
+    this.terrain?.animate(performance.now() / 1000);
     this.scene.render();
     if (this.cues.length) this.updateCues();
   }
@@ -298,62 +287,6 @@ export class MatchRenderer {
       visual.ring.position.set(posX, 0.06, posZ);
       visual.ring.scaling.set(scale * 1.12, 1, scale * 1.12);
     }
-  }
-
-  /**
-   * Arazi dokusu: kare renkleri küçük tuvalde (kıyıda kum) yumuşatılarak büyütülür,
-   * üstüne tohumlu ot, taş ve toprak lekeleri işlenir.
-   */
-  private paintTerrain(state: GameState): DynamicTexture {
-    const { width, terrain } = state.map;
-    const scale = Math.max(4, Math.min(this.gpu ? 24 : 12, Math.floor(2048 / width)));
-    const size = width * scale;
-    const small = document.createElement('canvas');
-    small.width = small.height = width;
-    const pen = small.getContext('2d')!;
-    const at = (x: number, y: number) => terrain[Math.min(width - 1, Math.max(0, y)) * width + Math.min(width - 1, Math.max(0, x))];
-    for (let y = 0; y < width; y++) for (let x = 0; x < width; x++) {
-      const tile = at(x, y);
-      const around = [at(x - 1, y), at(x + 1, y), at(x, y - 1), at(x, y + 1)];
-      const shore = tile !== 1 && around.includes(1);
-      const [r, g, b, jitter] = paint[tile];
-      // Su: kıyıdan uzaklaştıkça koyulaşır.
-      const deep = tile === 1 && around.every(t => t === 1) ? 0.78 : 1;
-      const base: [number, number, number] = shore ? sand : [r * deep, g * deep, b * (deep + 0.12)];
-      const n = (noise(x, y) - 0.5) * 2 * jitter + (noise(x >> 3, y >> 3, 7) - 0.5) * 18;
-      pen.fillStyle = `rgb(${base[0] + n | 0},${base[1] + n | 0},${base[2] + n * 0.6 | 0})`;
-      pen.fillRect(x, width - y - 1, 1, 1);
-    }
-    const texture = new DynamicTexture('painted tiles', size, this.scene, true, Texture.TRILINEAR_SAMPLINGMODE);
-    const context = texture.getContext() as CanvasRenderingContext2D;
-    context.imageSmoothingEnabled = true;
-    context.imageSmoothingQuality = 'high';
-    context.drawImage(small, 0, 0, size, size);
-    // Ayrıntı: ot sapları, çakıl ve toprak lekeleri (karo başına birkaç fırça).
-    const strokes = width * width * 10;
-    for (let i = 0; i < strokes; i++) {
-      const fx = noise(i, 1, 11) * width;
-      const fy = noise(i, 2, 13) * width;
-      const tile = terrain[Math.floor(fy) * width + Math.floor(fx)];
-      const light = noise(i, 3, 17);
-      const px = fx * scale;
-      const py = (width - fy) * scale;
-      if (tile === 1) {
-        // Dalga parıltısı: ince, yatay açık çizgiler.
-        if (light > 0.3) continue;
-        context.fillStyle = 'rgba(190,225,235,0.22)';
-        context.fillRect(px, py, scale * (0.25 + light), Math.max(1, scale * 0.04));
-      } else if (tile === 2) {
-        context.fillStyle = light > 0.5 ? 'rgba(200,196,182,0.35)' : 'rgba(60,56,50,0.35)';
-        context.fillRect(px, py, scale * 0.18, scale * 0.14);
-      } else {
-        context.fillStyle = light > 0.55 ? 'rgba(176,196,104,0.32)' : light > 0.12 ? 'rgba(40,62,28,0.3)' : 'rgba(110,86,52,0.28)';
-        context.fillRect(px, py, Math.max(1, scale * 0.06), scale * (0.12 + light * 0.18));
-      }
-    }
-    texture.update();
-    texture.anisotropicFilteringLevel = this.gpu ? 4 : 1;
-    return texture;
   }
 
   pick(x: number, y: number): { at?: Point; entity?: number } {
