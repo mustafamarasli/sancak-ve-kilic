@@ -33,4 +33,5 @@ npx wrangler d1 migrations apply sancak --remote
 npx wrangler secret put OTURUM_IMZA    # rastgele, en az 32 karakter
 npx wrangler deploy
 ```
-Çıkan Worker adresi istemci derlemesinde `VITE_API_URL` olarak verilir.
+Çıkan Worker adresi istemci derlemesinde `VITE_API_URL` olarak verilir (GitHub deposunda
+Settings → Variables → `API_URL`; Pages iş akışı bunu kullanır). CORS `*` olduğundan Pages kökeninden erişilir.

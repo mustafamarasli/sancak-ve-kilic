@@ -19,4 +19,6 @@
 | T-305, T-306 | tamamlandı | 2026-12-09 | Çevrimiçi menü, lobi, oda, lockstep oturum; senkron hatası ekranı, 30 sn yeniden bağlanma. Faz 3 kapandı. [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-305-306.md) |
 | T-401 | tamamlandı | 2026-12-09 | Kenney CC0 modeller (birimler, kuşatma, sur, ağaç, taş), katalog, yedeğe düşme, yazılımsal çizicide kapalı. [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-401.md) |
 | T-402 | tamamlandı | 2026-12-09 | Sentez müzik/efekt, birim cevabı (dosya yoksa nara), ses ayarları, Piper betiği (çalıştırılmadı, D-049). [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-402.md) |
-| T-403 ve sonrası | başlamadı | 2026-12-09 | Sırada T-403 PWA. |
+| T-403 | tamamlandı | 2026-12-09 | Logo, manifest, bağımlılıksız service worker, ağsız açılış (AC-19). [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-403.md) |
+| T-404 | tamamlandı | 2026-12-09 | Pages iş akışı, Oyun Kapısı (yayın derlemesi), AC-20 betiği, README. [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-404.md) |
+| T-405 | başlamadı | 2026-12-09 | Teslim raporu. |

@@ -13,7 +13,8 @@
     "test": "vitest run",
     "build": "vite build",
     "e2e": "playwright test",
-    "worker:dev": "cd worker && wrangler d1 migrations apply sancak --local && wrangler dev --local"
+    "worker:dev": "cd worker && wrangler d1 migrations apply sancak --local && wrangler dev --local",
+    "check:ac20": "bash tools/ac20.sh"
   },
   "dependencies": {
     "@babylonjs/core": "9.39.0",
