@@ -9,7 +9,7 @@
 | T-113 | tamamlandı | 2026-12-09 | Dokunuş → seç/yürüt/saldır/topla/onar, Kutu seçimi, kamera jestleri; AC-12 Playwright (Chromium mobil). [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-113.md) |
 | T-114 | tamamlandı | 2026-12-09 | Ana menü, serbest savaş kurulumu, HUD, 3×3 komut paneli, mini harita, yerleştirme, bitiş ekranı; AC-13, AC-15. [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-114.md) |
 | T-115 | tamamlandı | 2026-12-09 | IndexedDB kayıt, 5 yuva + otomatik, Devam Et, Kayıtlı Oyunlar; AC-11. [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-115.md) |
-| T-116 | yerel teslim doğrulaması açık | 2026-12-09 | `6978451` üzerinde 57 Vitest, tür denetimi, lint ve derleme geçti. WebKit AC-11, AC-12, AC-13 ve AC-15 doğrulandı. WebKit 200 birim çizim performansı açık. [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-116.md) |
+| T-116 | yerel teslim doğrulaması açık | 2026-12-09 | WebKit AC-11, AC-12, AC-13 ve AC-15 doğrulandı. `6978451` canlı 200 birim profilinde 9,79 kare/sn ölçüldü. Donanım hızlandırmalı WebKit testi açık. [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-116.md) |
 | T-201 | tamamlandı | 2026-12-09 | Tetikleyici/hedef altyapısı, 8 görev tanımı, kampanya menüsü, hedef listesi, ilerleme kaydı. [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-201.md) |
 | T-202 | tamamlandı | 2026-12-09 | Kodla çizilen SVG ara sahneler + metin + Geç; giriş ve kapanış. [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-202.md) |
 | T-203 | tamamlandı | 2026-12-09 | Görev 1–4 betik testleri; çiftlik yığılma hatası (sim) ve AI kaynak keşfi düzeltildi. [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-203.md) |
