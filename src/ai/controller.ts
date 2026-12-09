@@ -145,8 +145,7 @@ export class AiController {
     }
 
     const sources = state.entities.filter(entity => harvestable(entity, owner)
-      && (entity.kind === 'building' || player.vision[Math.floor(entity.y / FP) * state.map.width + Math.floor(entity.x / FP)] > 0)
-      && squaredDistance(home, entity) < (40 * FP) ** 2);
+      && (entity.kind === 'building' || player.vision[Math.floor(entity.y / FP) * state.map.width + Math.floor(entity.x / FP)] > 0));
     const assignments = new Map<number, number>();
     const totals: Record<Gathered, number> = { food: 0, wood: 0, gold: 0, stone: 0 };
     const gatherers: Record<Gathered, UnitEntity[]> = { food: [], wood: [], gold: [], stone: [] };
@@ -183,6 +182,7 @@ export class AiController {
       return near ? undefined : target;
     };
 
+    const count = (type: BuildingId) => buildingsHere.filter(entity => entity.type === type).length;
     const plan = (type: BuildingId, origin: Point = home, from = 4): boolean => {
       if (player.age < buildings[type].age || !canAfford(player, buildingCost(player, type))) return false;
       const worker = closest(origin, workers.filter(unit => !busy.has(unit.id) && (!unit.order || unit.order.kind === 'gather')));
@@ -196,6 +196,7 @@ export class AiController {
     const campFor = (resource: Gathered, minimum: number): boolean => {
       const camp = camps[resource];
       if (!camp || totals[resource] + (resource === 'wood' ? 1 : 0) < minimum) return false;
+      if (count(camp) >= 2 + Math.floor(workers.length / 8)) return false;
       const at = remote(resource);
       return !!at && plan(camp, at, 2);
     };
@@ -207,7 +208,6 @@ export class AiController {
       commands.push({ player: owner, type: 'repair', target: foundations[0].id, units: [helper.id] });
       busy.add(helper.id);
     }
-    const count = (type: BuildingId) => buildingsHere.filter(entity => entity.type === type).length;
     const using = (type: BuildingId) => count(type) > 0;
     if (!activeBuild && !foundations.length) {
       if (!using('townCenter')) plan('townCenter');
@@ -216,7 +216,7 @@ export class AiController {
       else if (campFor('wood', 3)) { /* lumber camp beside the worked trees */ }
       else if (workers.length >= 8 && !using('mill')) plan('mill');
       else if (workers.length >= 12 && (campFor('gold', 1) || campFor('stone', 1))) { /* mining camp */ }
-      else if (player.age >= 3 && this.level !== 'easy' && !using('stable')) plan('stable');
+      else if (player.age >= 2 && this.level !== 'easy' && workers.length >= 15 && !using('stable')) plan('stable');
       else if (player.age >= 3 && this.level === 'expert' && !using('siegeWorkshop')) plan('siegeWorkshop');
       else if (workers.length >= 10 && count('farm') < (this.level === 'easy' ? 5 : 10)) plan('farm');
       else if (player.age >= 3 && this.level !== 'easy' && count('barracks') < 2) plan('barracks');
@@ -253,6 +253,16 @@ export class AiController {
       const at = explore(state, owner, home, worker);
       if (at) commands.push({ player: owner, type: 'move', units: [worker.id], at });
       scouted = true;
+    }
+    // Gereken bir hammaddenin bilinen kaynağı kalmadıysa bir köylü yeni kaynak aramaya çıkar.
+    const lacking = order.some(resource => desire[resource] > 0
+      && !sources.some(entity => harvestable(entity, owner) === resource));
+    const exploring = scouted || workers.some(worker => worker.order?.kind === 'move') || scout?.order?.kind === 'move';
+    if (lacking && !exploring) {
+      const donor = ranked().at(-1)!;
+      const explorer = gatherers[donor].at(-1) ?? free.find(worker => !worker.order);
+      const at = explorer && explore(state, owner, home, explorer);
+      if (explorer && at) commands.push({ player: owner, type: 'move', units: [explorer.id], at });
     }
 
     const nextAge = player.age < 4 ? ageAdvances[(player.age + 1) as 2 | 3 | 4] : undefined;

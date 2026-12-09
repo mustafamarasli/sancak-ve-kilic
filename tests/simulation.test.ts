@@ -84,3 +84,19 @@ test('commands, resources, movement and production repeat over 3000 ticks', () =
   expect(workers(state)[0]).toMatchObject(tileCenter(15, 16));
   expect(hashState(state)).toBe(hashState(run()));
 });
+
+test('av bitince köylüler dolu çiftliğe yığılmaz, boş çiftliğe geçer', () => {
+  const state = createGame(testConfig);
+  const [a, b] = workers(state);
+  const farms = [addBuilding(state, 0, 'farm', { x: 16, y: 13 }, true), addBuilding(state, 0, 'farm', { x: 20, y: 13 }, true)];
+  const deer = state.entities.find(e => e.kind === 'resource' && e.type === 'deer')!;
+  step(state, [{ type: 'gather', player: 0, units: [a.id], target: farms[0].id }]);
+  b.order = { kind: 'gather', target: deer.id, resource: 'food' };
+  for (const food of state.entities) {
+    if (food.kind === 'resource' && (food.type === 'deer' || food.type === 'berries')) food.amount = 0;
+  }
+  b.x = deer.x = farms[0].x;
+  b.y = deer.y = farms[0].y + 2000;
+  ticks(state, 5);
+  expect(b.order).toMatchObject({ kind: 'gather', target: farms[1].id });
+});

@@ -55,6 +55,8 @@ export function gather(state: GameState, unit: UnitEntity): void {
       if (harvestable(entity, unit.owner) !== order.resource) continue;
       const d = squaredDistance(target ?? unit, entity);
       if (d >= distance) continue;
+      if (entity.kind === 'building' && state.entities.some(other => other !== unit && other.kind === 'unit'
+        && other.order?.kind === 'gather' && other.order.target === entity.id)) continue;
       next = entity;
       distance = d;
     }

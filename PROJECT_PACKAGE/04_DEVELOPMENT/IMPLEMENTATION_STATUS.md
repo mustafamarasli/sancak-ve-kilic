@@ -12,4 +12,5 @@
 | T-116 | tamamlandı | 2026-12-09 | Faz 1 kapanış: AC-21 0,87 ms; AC-14 çizim testi; Faz 1 AC tablosu yeşil. [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-116.md) |
 | T-201 | tamamlandı | 2026-12-09 | Tetikleyici/hedef altyapısı, 8 görev tanımı, kampanya menüsü, hedef listesi, ilerleme kaydı. [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-201.md) |
 | T-202 | tamamlandı | 2026-12-09 | Kodla çizilen SVG ara sahneler + metin + Geç; giriş ve kapanış. [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-202.md) |
-| T-203 ve sonrası | başlamadı | 2026-12-09 | Sırada T-203 görev 1–4 betik testleri. Codex `src/audio/sound.ts` taslağı commit dışı (T-402). |
+| T-203 | tamamlandı | 2026-12-09 | Görev 1–4 betik testleri; çiftlik yığılma hatası (sim) ve AI kaynak keşfi düzeltildi. [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-203.md) |
+| T-204 ve sonrası | başlamadı | 2026-12-09 | Sırada T-204 görev 5–8 betik testleri. Codex `src/audio/sound.ts` taslağı commit dışı (T-402). |
