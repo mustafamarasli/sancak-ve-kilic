@@ -20,4 +20,6 @@
 - 2026-12-09: ClaudePanel `3a6c6425f0` ve temiz `16836ab` doğrulandı. T-102 veri tabloları başladı.
 - 2026-12-09: T-102 veri tabloları doğrulandı. Tür denetimi, lint, 14 Vitest testi ve Vite derlemesi geçti. [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-102.md)
 - Sıradaki: T-103 simülasyon çekirdeği ve ilk `createGame` / `step` / `hashState` doğrulaması.
+- 2026-12-09: Devir sırasında T-103’ün `4bf03ad`, Faz 1 kapanışının `6978451` ile daha önce kaydedildiği doğrulandı. T-103 için 17 hedefli test, tür denetimi, lint ve derleme geçti. [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-103-111.md#t-103-devir-doğrulaması)
+- Sıradaki: Mevcut Faz 1 kabul ve yerel teslim kanıtını `6978451` üzerinden doğrulamak.
 - 2026-12-09: Faz 4 (T-401…T-405) tamamlandı; Vitest 98, Playwright 15 geçti. Yayın, Cloudflare ve iPhone denemesi kullanıcıda ([teslim raporu](TESLIM_RAPORU.md)).
