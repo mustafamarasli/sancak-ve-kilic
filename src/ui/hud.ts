@@ -25,8 +25,9 @@ function clock(ticks: number): string {
 
 export interface HudHandlers {
   quit(): void;
-  save(slot: SaveSlot): Promise<void>;
-  saves(): Promise<SaveSummary[]>;
+  /** Yoksa (çevrimiçi maç) duraklatma menüsünde Kaydet gösterilmez. */
+  save?: (slot: SaveSlot) => Promise<void>;
+  saves?: () => Promise<SaveSummary[]>;
   ended?: (won: boolean) => void;
 }
 
@@ -44,6 +45,7 @@ export class Hud {
   private readonly placement = el('div', { class: 'yerlestir parsomen' });
   private readonly hint = el('p', { class: 'ipucu' });
   private readonly overlay = el('div', { class: 'perde katman' });
+  private readonly banner = el('p', { class: 'serit parsomen', role: 'status' });
   private readonly goals = el('section', { class: 'hedefler parsomen', 'aria-label': campaignStrings.objectivesTitle });
   private goalsKey = '';
   private panelKey = '-';
@@ -93,7 +95,8 @@ export class Hud {
     this.selectionBox.hidden = true;
     this.overlay.hidden = true;
     this.root = el('div', { class: 'hud' }, top, quick, el('div', { class: 'harita-cercevesi' }, this.minimap),
-      this.card, this.panel, this.placement, this.goals, this.selectionBox, this.overlay);
+      this.card, this.panel, this.placement, this.goals, this.banner, this.selectionBox, this.overlay);
+    this.banner.hidden = true;
     this.goals.hidden = !session.mission;
   }
 
@@ -248,20 +251,35 @@ export class Hud {
       el('h1', {}, strings.pause.title),
       el('nav', {},
         button(strings.pause.resume, () => { this.overlay.hidden = true; }),
-        button(strings.saves.save, () => void this.handlers.saves().then(saves => {
+        ...(this.handlers.save && this.handlers.saves ? [button(strings.saves.save, () => void this.handlers.saves!().then(saves => {
           slotsArea.replaceChildren(saveSlots(saves, slot => {
-            this.handlers.save(slot).then(() => {
+            this.handlers.save!(slot).then(() => {
               status.textContent = strings.saves.saved;
               slotsArea.replaceChildren();
             }, () => { status.textContent = strings.saves.failed; });
           }));
-        })),
-        slotsArea,
+        })), slotsArea] : []),
         button(strings.pause.quit, () => {
           if (window.confirm(strings.pause.confirmQuit)) this.handlers.quit();
         })),
       status);
     this.overlay.replaceChildren(menu);
+  }
+
+  /** Üstte kısa durum şeridi (ör. oyuncu bekleniyor); `null` gizler. */
+  notice(text: string | null): void {
+    this.banner.hidden = text === null;
+    if (text !== null && this.banner.textContent !== text) this.banner.textContent = text;
+  }
+
+  /** Maçı oyuncunun elinde olmayan bir nedenle bitirir (senkron hatası, bağlantı yok). */
+  fail(title: string, text: string): void {
+    this.ended = true;
+    this.notice(null);
+    this.overlay.hidden = false;
+    this.overlay.replaceChildren(el('section', { class: 'parsomen menu bitis', role: 'dialog', 'aria-label': title },
+      el('h1', {}, title), el('p', {}, text),
+      el('nav', {}, button(strings.end.toMenu, () => this.handlers.quit(), { class: 'birincil' }))));
   }
 
   private showEnd(): void {

@@ -9,6 +9,8 @@ export interface Env {
   ROOM: DurableObjectNamespace;
   /** HMAC oturum imzası; `wrangler secret put OTURUM_IMZA` ile tanımlanır. */
   OTURUM_IMZA?: string;
+  /** IP başına saatlik kayıt sınırı (varsayılan 10; yerel testlerde yükseltilir). */
+  KAYIT_SINIRI?: string;
 }
 
 const cors = {
@@ -72,7 +74,7 @@ async function credentials(request: Request): Promise<{ username: string; phrase
 }
 
 async function register(request: Request, env: Env): Promise<Response> {
-  await limit(env, 'register', clientIp(request), 10, 3600);
+  await limit(env, 'register', clientIp(request), Number(env.KAYIT_SINIRI) || 10, 3600);
   const { username, phrase } = await credentials(request);
   const { digest, salt } = await digestPhrase(phrase);
   const row = await env.DB.prepare(`INSERT INTO users (username, pw_hash, pw_salt, created_at) VALUES (?, ?, ?, ?)

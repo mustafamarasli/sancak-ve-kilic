@@ -377,3 +377,108 @@ label {
   font-size: 15px;
   line-height: 1.35;
 }
+
+/* Çevrimiçi: giriş, lobi, oda */
+input {
+  min-height: 40px;
+  padding: 0 10px;
+  border: 2px solid var(--ahsap);
+  border-radius: 8px;
+  background: #fbf3dc;
+  color: var(--murekkep);
+  font: inherit;
+  font-size: 16px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.cevrimici {
+  max-height: calc(100dvh - 24px - var(--ust) - var(--alt));
+  overflow-y: auto;
+  touch-action: pan-y;
+  text-align: left;
+}
+
+.cevrimici h1 {
+  text-align: center;
+}
+
+.cevrimici h2 {
+  margin: 14px 0 6px;
+  font-size: 17px;
+  border-bottom: 1px solid var(--ahsap);
+}
+
+.cevrimici .eylemler {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+.cevrimici .liste {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 14px;
+}
+
+.cevrimici .liste button {
+  min-height: 32px;
+  margin-left: 8px;
+}
+
+.hata:empty,
+.uyari:empty {
+  display: none;
+}
+
+.hata {
+  color: #8c1c13;
+  font-weight: bold;
+}
+
+.uyari {
+  font-size: 13px;
+  font-style: italic;
+}
+
+.oda-kodu {
+  padding: 0 8px;
+  border: 2px dashed var(--ahsap);
+  border-radius: 6px;
+  font-family: 'Courier New', monospace;
+  letter-spacing: 0.2em;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.koltuk small {
+  font-style: italic;
+}
+
+.serit {
+  position: absolute;
+  top: calc(52px + var(--ust));
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 6px 14px;
+  font-weight: bold;
+  pointer-events: none;
+}
+
+.serit[hidden] {
+  display: none;
+}
+
+.cevrimici .koltuk {
+  align-items: center;
+  min-height: 44px;
+}
+
+.cevrimici .koltuk label {
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 6px;
+}

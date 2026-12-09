@@ -29,7 +29,7 @@ export async function startWorker(): Promise<LocalWorker> {
   if (migrate.status !== 0) throw new Error(`D1 göçü başarısız: ${migrate.stderr || migrate.stdout}`);
   const port = await freePort();
   const child: ChildProcess = spawn(wrangler, ['dev', '--local', '--ip', '127.0.0.1', '--port', String(port),
-    '--persist-to', persist, '--var', `OTURUM_IMZA:${TEST_IMZA}`, '--show-interactive-dev-session=false'], { cwd, env });
+    '--persist-to', persist, '--var', `OTURUM_IMZA:${TEST_IMZA}`, '--var', 'KAYIT_SINIRI:1000', '--show-interactive-dev-session=false'], { cwd, env });
   let log = '';
   child.stdout?.on('data', chunk => { log += chunk; });
   child.stderr?.on('data', chunk => { log += chunk; });

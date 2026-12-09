@@ -46,3 +46,4 @@
 | D-042 | 2026-12-09 | Hız sınırı D1 `rate_limits` tablosunda sabit pencere sayacı (kayıt: IP başına 10/saat; giriş: IP+kullanıcı 10/10 dk; arkadaş/oda: kullanıcı başına 60/saat) | Ek servis gerektirmez | Onerilen (Claude) |
 | D-043 | 2026-12-09 | WebSocket kimliği ilk mesajla (`hello`), adres satırında belirteç yok; API alanları `phrase` (parola) ve `kimlik` (belirteç) | Belirteç günlüklere düşmez | Onerilen (Claude) |
 | D-044 | 2026-12-09 | Lockstep istemci tetikli: tur, tüm insan koltuklarının gönderimi gelince yayınlanır; sunucu simüle etmez. Takım = koltuk % 2 | Sunucu saatine/alarma gerek yok, deterministik | Onerilen (Claude) |
+| D-045 | 2026-12-09 | Çevrimiçi maç kaydedilmez; kopma sonrası durum sunucudaki tur geçmişinden yeniden oynatılır. Kayıt sınırı `KAYIT_SINIRI` ile ayarlanabilir (varsayılan 10/saat) | Lockstep'te tek doğru kaynak sunucu geçmişi | Onerilen (Claude) |

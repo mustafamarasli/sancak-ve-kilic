@@ -4,6 +4,8 @@ const baseURL = 'http://127.0.0.1:5173';
 
 export default defineConfig({
   testDir: './e2e',
+  // Kare hızı ölçümü (AC-15) ve çevrimiçi test (Worker + 2 tarayıcı) işlemciyi paylaşmasın.
+  workers: 1,
   use: { baseURL },
   projects: [{
     name: 'webkit-iphone',

@@ -14,6 +14,12 @@ import { campaignScreen } from './ui/campaign';
 import { showCutscene } from './ui/cutscene';
 import { mainMenu, skirmishSetup } from './ui/menu';
 import { savesScreen } from './ui/saves';
+import { accountScreen, lobbyScreen, offlineScreen, roomScreen } from './ui/online';
+import { Api, apiBase } from './net/api';
+import { RoomConnection } from './net/connection';
+import { Lockstep } from './net/lockstep';
+import type { RoomView } from './net/protocol';
+import { hashState } from './sim/serialize';
 import './ui/styles.css';
 
 interface DebugHooks {
@@ -23,6 +29,7 @@ interface DebugHooks {
   order(id: number): string | undefined;
   units(owner: number): { id: number; type: string }[];
   finish(winner: number): void;
+  hash(): string | undefined;
 }
 
 declare global {
@@ -69,6 +76,7 @@ function showMenu(): void {
     mainMenu(screens, {
       skirmish: () => skirmishSetup(screens, start, showMenu),
       campaign: showCampaign,
+      online: () => showOnline(),
       saves: () => void savedList().then(list => savesScreen(screens, list, open, showMenu)),
       ...(saves.some(save => save.slot === 'oto') ? { resume: () => open('oto') } : {}),
     });
@@ -92,11 +100,120 @@ function cutscene(id: number, part: 'intro' | 'outro', next: () => void): void {
     scene[part], next);
 }
 
-function start(source: GameConfig | GameState, armies = 0, progress?: MissionProgress): void {
+let api: Api | undefined;
+
+function showOnline(notice = ''): void {
+  teardown?.();
+  teardown = undefined;
+  session = undefined;
+  canvas!.hidden = true;
+  const base = apiBase();
+  if (!base) return offlineScreen(screens, showMenu);
+  api ??= new Api(base);
+  const client = api;
+  if (!client.user) return accountScreen(screens, client, () => showOnline(), showMenu);
+  lobbyScreen(screens, client, {
+    join: code => joinRoom(client, code),
+    logout: () => { client.logout(); showOnline(); },
+    back: showMenu,
+  }, notice);
+}
+
+/** Odaya bağlanır: lobi ekranı, maç başlayınca lockstep oturumu, kopunca yeniden bağlanma. */
+function joinRoom(client: Api, code: string): void {
+  let room: RoomView | undefined;
+  let you = -1;
+  let net: Lockstep | undefined;
+  let hud: Hud | undefined;
+  let offline = false;
+  let notice = '';
+  const leave = (text = '') => {
+    connection.close();
+    showOnline(text);
+  };
+  const drawRoom = () => {
+    if (!room || net) return;
+    roomScreen(screens, room, you, {
+      civilization: civilization => connection.send({ t: 'civ', civilization }),
+      ready: ready => connection.send({ t: 'ready', ready }),
+      ai: (slot, level) => connection.send({ t: 'ai', slot, level }),
+      start: () => connection.send({ t: 'start' }),
+      leave: () => leave(),
+    }, notice);
+  };
+  const banner = () => {
+    if (!hud || !room) return;
+    const absent = room.seats.filter(seat => seat.user && !seat.connected).map(seat => seat.user!.name);
+    hud.notice(offline ? strings.online.reconnecting : absent.length ? `${absent.join(', ')} ${strings.online.waiting}` : null);
+  };
+  const connection: RoomConnection = new RoomConnection(client.roomUrl(code), client.kimlik ?? '', {
+    message: message => {
+      switch (message.t) {
+        case 'room':
+          room = message.room;
+          you = message.you;
+          if (net) net.host = room.host === you;
+          notice = '';
+          drawRoom();
+          banner();
+          return;
+        case 'start':
+          if (net) {
+            net.resync(message.history);
+            return;
+          }
+          net = new Lockstep(message.config, message.you, value => connection.send(value), message.history);
+          net.host = room?.host === message.you;
+          hud = start(message.config, 0, undefined, {
+            net,
+            ended: winnerTeam => { if (net!.host) connection.send({ t: 'result', winnerTeam }); },
+            quit: () => leave(),
+          });
+          banner();
+          return;
+        case 'turn':
+          net?.receive(message.turn, message.commands);
+          return;
+        case 'desync':
+          hud?.fail(strings.online.desync, strings.online.desyncText);
+          return;
+        case 'ended':
+          if (message.reason === 'abandoned') hud?.fail(strings.online.abandoned, strings.online.abandonedText);
+          return;
+        case 'error':
+          if (net) return;
+          notice = message.message;
+          if (room) drawRoom();
+          else leave(message.message);
+          return;
+        case 'wait':
+          return banner();
+      }
+    },
+    status: online => {
+      offline = !online;
+      banner();
+    },
+    closed: reason => {
+      if (hud && net) hud.fail(strings.online.lost, strings.online.lostText);
+      else if (!room || !notice) leave(notice || reason);
+    },
+  });
+  screens.replaceChildren(el('main', { class: 'perde' }, el('section', { class: 'parsomen menu cevrimici' },
+    el('h1', {}, `${strings.online.room} ${code}`), el('p', { role: 'status' }, '…'))));
+}
+
+interface OnlineMatch {
+  net: Lockstep;
+  ended(winnerTeam: number): void;
+  quit(): void;
+}
+
+function start(source: GameConfig | GameState, armies = 0, progress?: MissionProgress, online?: OnlineMatch): Hud {
   teardown?.();
   screens.replaceChildren();
   canvas!.hidden = false;
-  const current = session = new GameSession(canvas!, source, 0, progress);
+  const current = session = new GameSession(canvas!, source, online?.net.you ?? 0, progress, online?.net);
   if (armies > 0) {
     current.spawnArmies(Math.min(armies, 400));
     current.renderer.center({ x: current.state.map.width * 500, y: current.state.map.width * 500 });
@@ -110,11 +227,17 @@ function start(source: GameConfig | GameState, armies = 0, progress?: MissionPro
   const hidden = () => {
     if (document.visibilityState === 'hidden') autosave();
   };
-  const timer = window.setInterval(autosave, AUTOSAVE_MS);
-  document.addEventListener('visibilitychange', hidden);
-  window.addEventListener('pagehide', autosave);
+  // Çevrimiçi maç kaydedilmez; kopunca sunucudan yeniden yüklenir.
+  const timer = online ? 0 : window.setInterval(autosave, AUTOSAVE_MS);
+  if (!online) {
+    document.addEventListener('visibilitychange', hidden);
+    window.addEventListener('pagehide', autosave);
+  }
   let won = false;
-  const hud = new Hud(current, {
+  const hud = new Hud(current, online ? {
+    quit: online.quit,
+    ended: () => online.ended(current.state.winner!),
+  } : {
     quit: () => {
       if (!missionId) return showMenu();
       if (!won) return showCampaign();
@@ -145,6 +268,7 @@ function start(source: GameConfig | GameState, armies = 0, progress?: MissionPro
   }, hud.selectionBox);
   hud.mount(screens);
   current.start();
+  return hud;
   teardown = () => {
     window.clearInterval(timer);
     document.removeEventListener('visibilitychange', hidden);
@@ -174,6 +298,7 @@ if (import.meta.env.DEV) {
     finish: winner => {
       if (session) session.state.winner = winner;
     },
+    hash: () => session && hashState(session.state),
   };
 }
 

@@ -48,3 +48,7 @@
 
 **Faz 2 (Osmanlı kampanyası) tamamlandı — 2026-12-09.**
 - T-301…T-304 çevrimiçi sunucu: Cloudflare Worker, D1 şeması, hesap (PBKDF2 + imzalı oturum, hız sınırı), arkadaş, maç geçmişi, Room Durable Object lockstep röle
+- T-305 Çevrimiçi menü: giriş/kayıt, lobi (oda kur, kodla katıl, arkadaşlar, maç geçmişi), oda ekranı, lockstep oyun oturumu
+- T-306 Senkron hatası ekranı, 30 sn kopma/yeniden bağlanma; Playwright tek işçi (ölçüm testleri işlemci paylaşmasın)
+
+**Faz 3 (çevrimiçi + hesap) tamamlandı — 2026-12-09.** Yayın kullanıcıda: `worker/README.md`.

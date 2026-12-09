@@ -31,6 +31,18 @@ export class Lockstep {
     for (let ahead = 0; ahead < TURN_DELAY; ahead++) this.send({ t: 'turn', turn: this.turn + ahead, commands: [] });
   }
 
+  /**
+   * Yeniden bağlanınca sunucunun tur geçmişiyle eşitlenir: kaçırılan turlar
+   * kuyruğa girer, kopukken kaybolmuş olabilecek gönderimler boş olarak yinelenir
+   * (sunucu aynı tur için ilk gönderimi tutar).
+   */
+  resync(history: readonly Command[][]): void {
+    for (let turn = this.turn; turn < history.length; turn++) this.queue.set(turn, history[turn]);
+    for (let turn = Math.max(history.length, this.turn); turn < this.turn + TURN_DELAY; turn++) {
+      this.send({ t: 'turn', turn, commands: [] });
+    }
+  }
+
   /** Oyuncunun komutu bir sonraki gönderimde yollanır. */
   issue(command: Command): void {
     if (command.player === this.you) this.outgoing.push(command);

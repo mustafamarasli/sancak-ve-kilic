@@ -132,6 +132,59 @@ describe('AC-17 çevrimiçi lockstep', () => {
     host.close(); guest.close();
   }, 180_000);
 
+  test('T-306: kopan oyuncu beklenir, yeniden bağlanınca geçmişi oynatıp aynı hash ile devam eder', async () => {
+    const [a, b] = [await account('Kilic_4'), await account('Kalkan_4')];
+    const code = await room(a, '1v1');
+    const host = new Client(code, a);
+    await host.until(() => !!host.room);
+    let guest = new Client(code, b);
+    await host.until(() => host.room!.seats[1].user !== undefined);
+    guest.send({ t: 'ready', ready: true });
+    await host.until(() => host.room!.seats[1].ready);
+    host.send({ t: 'start' });
+    await Promise.all([host.until(() => !!host.game), guest.until(() => !!guest.game)]);
+    await run([host, guest], 60);
+
+    guest.close();
+    await host.until(() => host.inbox.some(message => message.t === 'wait' && message.slot === 1));
+    await host.until(() => !host.room!.seats[1].connected);
+    // Kopan oyuncu beklenirken tur ilerlemez.
+    const stalled = host.game!.turn;
+    for (let i = 0; i < 20; i++) { host.play(); await new Promise(done => setTimeout(done, 10)); }
+    expect(host.game!.turn).toBeLessThanOrEqual(stalled + 2);
+
+    guest = new Client(code, b);
+    await guest.until(() => !!guest.game);
+    const start = guest.inbox.find(message => message.t === 'start')!;
+    expect(start.t === 'start' && start.history.length).toBeGreaterThanOrEqual(60);
+    await host.until(() => host.room!.seats[1].connected);
+    await run([host, guest], 160);
+    expect(hashState(guest.game!.state)).toBe(hashState(host.game!.state));
+    expect(host.inbox.some(message => message.t === 'desync')).toBe(false);
+    host.close(); guest.close();
+  }, 60_000);
+
+  test('T-306: 30 sn içinde dönmeyen oyuncu düşer, maç diğerleriyle sürer', async () => {
+    const [a, b] = [await account('Kilic_5'), await account('Kalkan_5')];
+    const code = await room(a, '1v1');
+    const host = new Client(code, a);
+    await host.until(() => !!host.room);
+    const guest = new Client(code, b);
+    await host.until(() => host.room!.seats[1].user !== undefined);
+    guest.send({ t: 'ready', ready: true });
+    await host.until(() => host.room!.seats[1].ready);
+    host.send({ t: 'start' });
+    await Promise.all([host.until(() => !!host.game), guest.until(() => !!guest.game)]);
+    await run([host, guest], 10);
+    guest.close();
+    const wait = Date.now();
+    await host.until(() => host.room!.seats[1].user === undefined, 40_000);
+    expect(Date.now() - wait).toBeGreaterThanOrEqual(29_000);
+    await run([host], 40);
+    expect(host.game!.turn).toBe(40);
+    host.close();
+  }, 60_000);
+
   test('farklı hash → iki istemciye de senkron hatası, maç biter', async () => {
     const [a, b] = [await account('Kilic_2'), await account('Kalkan_2')];
     const code = await room(a, '1v1');

@@ -35,6 +35,23 @@ export const strings = {
   pause: {
     title: 'Menü', resume: 'Oyuna dön', quit: 'Ana menüye dön', confirmQuit: 'Oyun kaydedilmeden kapanacak. Emin misiniz?',
   },
+  online: {
+    title: 'Çevrimiçi', notConfigured: 'Çevrimiçi sunucu yapılandırılmamış. Yayın ayarında VITE_API_URL verilmeli.',
+    username: 'Kullanıcı adı', phrase: 'Parola', login: 'Giriş', register: 'Kayıt ol', logout: 'Çıkış',
+    usernameHint: '3–16 karakter: harf, rakam veya _', noRecovery: 'Parola kurtarma yok: parolanı unutursan hesaba giremezsin.',
+    signedIn: 'Giriş yapan', createRoom: 'Oda Kur', mode: 'Mod', code: 'Oda kodu', join: 'Kodla Katıl',
+    friends: 'Arkadaşlar', addFriend: 'Arkadaş ekle', add: 'Ekle', accept: 'Kabul et', incoming: 'istek gönderdi',
+    outgoing: 'yanıt bekleniyor', noFriends: 'Henüz arkadaş yok',
+    history: 'Maç Geçmişi', noMatches: 'Henüz maç yok', win: 'Zafer', loss: 'Yenilgi', unfinished: 'Bitmedi',
+    desyncResult: 'Senkron hatası', abandonedResult: 'Terk edildi',
+    room: 'Oda', seats: 'Koltuklar', empty: 'Boş · AI', ai: 'AI', host: 'oda sahibi', you: 'sen', team: 'Takım',
+    ready: 'Hazırım', notReady: 'Hazır değilim', isReady: 'hazır', start: 'Başlat', leave: 'Ayrıl',
+    shareCode: 'Kodu arkadaşına ver', waitingStart: 'Oda sahibinin başlatması bekleniyor',
+    waiting: 'bekleniyor', reconnecting: 'Bağlantı koptu, yeniden bağlanılıyor…',
+    desync: 'Senkron hatası', desyncText: 'Oyuncuların oyun durumu ayrıştı; maç sonlandırıldı.',
+    lost: 'Bağlantı kesildi', lostText: 'Sunucuya yeniden bağlanılamadı.',
+    abandoned: 'Maç bitti', abandonedText: 'Diğer oyuncular ayrıldı.', back: 'Geri',
+  },
   end: {
     victory: 'Zafer', defeat: 'Yenilgi', duration: 'Süre', produced: 'Üretilen birim', collected: 'Toplanan kaynak',
     toMenu: 'Ana menü',

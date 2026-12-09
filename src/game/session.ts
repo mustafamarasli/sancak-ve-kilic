@@ -11,8 +11,11 @@ import { buildingCost, canAfford } from '../sim/stats';
 import type { Command, GameConfig, GameState } from '../sim/types';
 import { updateVision } from '../sim/vision';
 import { createGame, step } from '../sim/world';
+import type { Lockstep } from '../net/lockstep';
+import { TICKS_PER_TURN } from '../net/protocol';
 
 const MAX_STEPS_PER_FRAME = 5;
+const TURN_MS = TICK_MS * TICKS_PER_TURN;
 
 export interface SessionStats {
   readonly tick: number;
@@ -41,20 +44,28 @@ export class GameSession {
 
   readonly mission?: { definition: MissionDefinition; progress: MissionProgress };
   missionStatus?: MissionStatus;
+  /** Çevrimiçi maçta diğer oyuncuların turu bekleniyor. */
+  waiting = false;
 
-  constructor(canvas: HTMLCanvasElement, source: GameConfig | GameState, readonly owner = 0, progress?: MissionProgress) {
-    this.state = 'tick' in source ? source : createGame(source);
+  /**
+   * `net` verilirse çevrimiçi maç: durum lockstep çekirdeğinindir, komutlar sunucuya gider,
+   * AI koltukları oda sahibinin lockstep'inde çalışır.
+   */
+  constructor(canvas: HTMLCanvasElement, source: GameConfig | GameState, readonly owner = 0, progress?: MissionProgress,
+    readonly net?: Lockstep) {
+    this.state = net ? net.state : 'tick' in source ? source : createGame(source);
     if (progress) {
       this.mission = { definition: mission(progress.id), progress };
       this.checkMission();
     }
-    this.controllers = aiControllers(this.state);
+    this.controllers = net ? [] : aiControllers(this.state);
     this.renderer = new MatchRenderer(canvas);
     this.renderer.load(this.state, owner);
   }
 
   queue(command: Command): void {
-    this.pending.push(command);
+    if (this.net) this.net.issue(command);
+    else this.pending.push(command);
   }
 
   advance(): void {
@@ -78,6 +89,7 @@ export class GameSession {
     if (this.last < 0) this.last = now;
     this.accumulator += Math.min(250, now - this.last);
     this.last = now;
+    if (this.net) return this.frameOnline();
     let steps = 0;
     while (this.accumulator >= TICK_MS && steps < MAX_STEPS_PER_FRAME) {
       this.advance();
@@ -86,6 +98,21 @@ export class GameSession {
     }
     if (steps === MAX_STEPS_PER_FRAME) this.accumulator = 0;
     this.renderer.frame(this.state, this.selected, this.accumulator / TICK_MS);
+    this.frames++;
+  }
+
+  /** Tur başına 100 ms; tur gelmediyse beklenir, birikmişse yetişmek için fazladan uygulanır. */
+  private frameOnline(): void {
+    const net = this.net!;
+    let steps = 0;
+    while ((this.accumulator >= TURN_MS || net.buffered > 3) && steps < MAX_STEPS_PER_FRAME) {
+      if (!net.advance()) break;
+      this.accumulator = Math.max(0, this.accumulator - TURN_MS);
+      steps++;
+    }
+    this.waiting = this.accumulator >= TURN_MS && !net.ready;
+    if (this.waiting) this.accumulator = TURN_MS;
+    this.renderer.frame(this.state, this.selected, Math.min(1, this.accumulator / TURN_MS));
     this.frames++;
   }
 
