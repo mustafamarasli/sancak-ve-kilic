@@ -29,3 +29,24 @@ test('AC-16: görev 1 hedef listesiyle başlar, zaferle görev 2 açılır ve il
   await expect(page.getByRole('button', { name: /^2\. Bursa Kuşatması$/ })).toBeEnabled();
   expect(errors).toEqual([]);
 });
+
+test('AC-16: görev içinde kaydedilen oyun hedefleriyle geri yüklenir', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('dialog', dialog => void dialog.accept());
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Kampanya' }).click();
+  await page.getByRole('button', { name: /^1\. Söğüt/ }).click();
+  await page.getByRole('button', { name: 'Geç' }).click();
+  await expect(page.getByRole('region', { name: 'Hedefler' })).toContainText('3 ev kur');
+  await expect.poll(async () => (await page.evaluate(() => window.sancak?.()))?.tick ?? 0).toBeGreaterThan(40);
+  await page.getByRole('button', { name: 'Menü' }).click();
+  await page.getByRole('button', { name: 'Kaydet' }).click();
+  await page.getByRole('button', { name: /^Yuva 4:/ }).click();
+  await expect(page.getByRole('status')).toHaveText('Kaydedildi');
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Kayıtlı Oyunlar' }).click();
+  await page.getByRole('button', { name: /^Yuva 4: Söğüt’ün Kuruluşu/ }).click();
+  await expect(page.getByRole('region', { name: 'Hedefler' })).toContainText('20 köylüye ulaş');
+  expect(errors).toEqual([]);
+});

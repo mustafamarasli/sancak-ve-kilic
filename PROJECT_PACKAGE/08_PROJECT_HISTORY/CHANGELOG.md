@@ -44,3 +44,6 @@
 - T-202 ara sahneler: 5 tür kodla çizilen SVG sahne, 8 görevin giriş/kapanış metni
 - T-203 görev 1–4 betik testleri; dolu çiftliğe yığılma hatası düzeltildi
 - T-204 görev 5–8 betik testleri
+- T-205 Faz 2 kapanış: AC-16 (82 Vitest + 8 Playwright)
+
+**Faz 2 (Osmanlı kampanyası) tamamlandı — 2026-12-09.**
