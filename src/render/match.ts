@@ -17,6 +17,7 @@ import { FP, type Point } from '../sim/fixed';
 import type { Entity, GameState } from '../sim/types';
 import { visible } from '../sim/vision';
 import { flat, Models, teamColors } from './procedural/models';
+import { drawable } from './visibility';
 
 export const terrainColors = ['#819154', '#355b61', '#706c61', '#586e43'];
 const fogColors = ['#131713', 'rgba(20,25,20,0.48)'];
@@ -147,11 +148,7 @@ export class MatchRenderer {
     this.fogTick = state.tick;
     const live = new Set<number>();
     for (const entity of state.entities) {
-      if (entity.kind === 'resource') {
-        const vision = state.players[this.owner].vision[Math.floor(entity.y / FP) * state.map.width + Math.floor(entity.x / FP)];
-        if (showFog && vision === 0) continue;
-      } else if (showFog && state.players[entity.owner].team !== state.players[this.owner].team
-        && !visible(state, this.owner, entity)) continue;
+      if (showFog && !drawable(state, this.owner, entity)) continue;
       live.add(entity.id);
       this.updateVisual(entity, selected.has(entity.id), changed, alpha);
     }
@@ -271,7 +268,7 @@ export function drawMinimap(canvas: HTMLCanvasElement, state: GameState, owner: 
     context.fillRect(x * size, (width - y - 1) * size, size + 0.5, size + 0.5);
   }
   for (const entity of state.entities) {
-    if (entity.kind === 'resource' || (entity.owner !== owner && !visible(state, owner, entity))) continue;
+    if (entity.kind === 'resource' || !drawable(state, owner, entity)) continue;
     context.fillStyle = selected.has(entity.id) ? '#ffe4a0' : teamColors[entity.owner % teamColors.length];
     const marker = entity.kind === 'building' ? 4 : 2;
     context.fillRect(entity.x / FP * size, canvas.height - entity.y / FP * size, marker, marker);

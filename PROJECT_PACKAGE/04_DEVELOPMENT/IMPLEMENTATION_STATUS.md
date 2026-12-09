@@ -9,4 +9,5 @@
 | T-113 | tamamlandı | 2026-12-09 | Dokunuş → seç/yürüt/saldır/topla/onar, Kutu seçimi, kamera jestleri; AC-12 Playwright (Chromium mobil). [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-113.md) |
 | T-114 | tamamlandı | 2026-12-09 | Ana menü, serbest savaş kurulumu, HUD, 3×3 komut paneli, mini harita, yerleştirme, bitiş ekranı; AC-13, AC-15. [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-114.md) |
 | T-115 | tamamlandı | 2026-12-09 | IndexedDB kayıt, 5 yuva + otomatik, Devam Et, Kayıtlı Oyunlar; AC-11. [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-115.md) |
-| T-116 ve sonrası | başlamadı | 2026-12-09 | Sırada T-116 Faz 1 kapanış (AC-21 ölçümü). Codex kampanya ve ses taslakları commit dışı. |
+| T-116 | tamamlandı | 2026-12-09 | Faz 1 kapanış: AC-21 0,87 ms; AC-14 çizim testi; Faz 1 AC tablosu yeşil. [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-116.md) |
+| T-201 ve sonrası | başlamadı | 2026-12-09 | Faz 2 kampanya. Codex `src/campaign/missions.ts` ve `src/audio/sound.ts` taslakları commit dışı. |

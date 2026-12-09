@@ -37,3 +37,6 @@
 - T-113 dokunmatik giriş, Kutu seçimi ve kamera jestleri (AC-12)
 - T-114 arayüz: ana menü, kurulum, HUD, komut paneli, mini harita, bitiş ekranı (AC-13, AC-15)
 - T-115 kaydet/yükle: 5 yuva + otomatik kayıt, Devam Et (AC-11)
+- T-116 Faz 1 kapanış: AC-01…AC-15, AC-20, AC-21 doğrulandı (57 Vitest + 6 Playwright)
+
+**Faz 1 (AI'a karşı serbest savaş) tamamlandı — 2026-12-09.**
