@@ -6,6 +6,7 @@ import { defaultSkirmish, GameSession, type SessionStats } from './game/session'
 import { attachPointer } from './input/pointer';
 import { completedMissions, completeMission, listSaves, loadGame, readSettings, saveGame, writeSettings, type SaveSlot } from './save/store';
 import { sound } from './audio/sound';
+import { helpScreen } from './ui/help';
 import { settingsScreen } from './ui/settings';
 import { registerServiceWorker } from './pwa';
 import { TICKS_PER_SECOND } from './sim/fixed';
@@ -82,6 +83,7 @@ function showMenu(): void {
       skirmish: () => skirmishSetup(screens, start, showMenu),
       campaign: showCampaign,
       online: () => showOnline(),
+      help: () => helpScreen(screens, showMenu),
       settings: () => settingsScreen(screens, sound.settings, settings => {
         sound.settings = settings;
         void writeSettings(settings).catch(() => undefined);

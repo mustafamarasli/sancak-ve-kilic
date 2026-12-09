@@ -8,7 +8,7 @@ export const strings = {
   cutscene: { skip: 'Geç' },
   menu: {
     continue: 'Devam Et', skirmish: 'Serbest Savaş', campaign: 'Kampanya', online: 'Çevrimiçi',
-    saves: 'Kayıtlı Oyunlar', settings: 'Ayarlar', soon: 'Yakında',
+    saves: 'Kayıtlı Oyunlar', settings: 'Ayarlar', help: 'Nasıl Oynanır?', soon: 'Yakında',
   },
   setup: {
     title: 'Serbest Savaş', mapType: 'Harita', mapSize: 'Boy', players: 'Oyuncu sayısı', teams: 'Takımlar',
@@ -38,6 +38,50 @@ export const strings = {
   settings: {
     title: 'Ayarlar', music: 'Müzik', sfx: 'Efektler', voice: 'Birim sesleri', back: 'Geri',
     voiceNote: 'Birim cevabı ses dosyası yoksa kelimesiz nara çalınır.',
+  },
+  help: {
+    title: 'Nasıl Oynanır?', back: 'Ana menüye dön',
+    sections: [
+      { title: 'İlk maç', items: [
+        'Ana menüden Serbest Savaş’ı seç; harita, boy, rakip sayısı ve zorluğu ayarlayıp Başlat’a bas.',
+        'Başlangıçta bir merkez ve birkaç köylün olur. Önce köylüleri kaynak toplamaya gönder, merkezden yeni köylü üret.',
+        'Kampanya görevleri kısa hedeflerle (ör. 20 köylüye ulaş, 3 ev kur) oyunu adım adım öğretir.',
+      ] },
+      { title: 'Telefon kontrolleri', items: [
+        'Dokun: birimi veya yapıyı seç. Birim seçiliyken boş yere, düşmana ya da kaynağa dokunursan emir verilir.',
+        'Tek parmakla sürükle: haritayı kaydır.',
+        'Kutu düğmesini aç, sonra sürükle: birden çok birim seç.',
+        'İki parmakla sıkıştır veya aç: yakınlaştır; iki parmağı döndür: haritayı çevir.',
+        'Telefonu yan çevir: oyun yatay görünümde oynanır.',
+      ] },
+      { title: 'Fare kontrolleri', items: [
+        'Sol veya sağ tık: seç ve hedefe emir ver.',
+        'Fare tekeri: yakınlaştır ve uzaklaştır.',
+        'Orta tuş ya da Alt ile sürükle: haritayı kaydır. Kutu düğmesi açıkken sürükleyerek çoklu seçim yap.',
+      ] },
+      { title: 'Ekonomi', items: [
+        'Dört kaynak vardır: yiyecek, odun, taş ve altın. Köylüler toplar; üstteki çubukta toplamları görürsün.',
+        'Nüfus sınırı dolarsa yeni birim üretemezsin; ev kurarak sınırı yükselt.',
+        'Boştaki köylü düğmesi işsiz kalan köylüyü bulmana yardım eder.',
+      ] },
+      { title: 'İnşa', items: [
+        'Köylüyü seç, komut panelinden yapıyı seç, haritada yeri belirle ve Onayla’ya bas.',
+        'Köylü yapıyı inşa eder; bitmeden yapı kullanılamaz. Vazgeçersen İptal’e bas.',
+      ] },
+      { title: 'Asker üretimi', items: [
+        'Askeri üreten yapıyı seç ve birimi sıraya ekle; Kuyruk bölümünde ilerlemeyi görürsün.',
+        'Askerler düşmana dokunarak saldırır. Dur ve Devriye komutları seçili birimler içindir.',
+      ] },
+      { title: 'Çağlar', items: [
+        'Dört çağ vardır: Kuruluş, Feodal, Kale ve İmparatorluk.',
+        'Çağ atla komutu yiyecek (sonraki çağlarda altın da) ister ve süre alır; yeni çağ yeni yapı ve birimlerin kilidini açar.',
+      ] },
+      { title: 'Harita ve hedefler', items: [
+        'Mini haritaya dokunarak kamerayı oraya taşı; Merkez düğmesi seni şehrine döndürür.',
+        'Serbest Savaş’ta amaç rakiplerin tüm birim ve yapılarını yok etmektir (surlar sayılmaz); son kalan takım kazanır.',
+        'Menü düğmesiyle oyuna dönebilir ya da ana menüye çıkabilirsin.',
+      ] },
+    ],
   },
   online: {
     title: 'Çevrimiçi', notConfigured: 'Çevrimiçi sunucu yapılandırılmamış. Yayın ayarında VITE_API_URL verilmeli.',

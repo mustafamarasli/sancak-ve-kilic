@@ -1,4 +1,5 @@
 :root {
+  --rozet-yeri: 190px;
   --parsomen: #e8d6a8;
   --ahsap: #4a2e19;
   --altin: #c9a24a;
@@ -155,7 +156,8 @@ label {
 .ust {
   top: calc(4px + var(--ust));
   left: calc(8px + var(--sol));
-  right: calc(8px + var(--sag));
+  /* Sağ üstte Oyun Kapısı kullanıcı rozeti (sabit, ~190px) durur; Menü düğmesi altına girmesin. */
+  right: calc(8px + var(--sag) + var(--rozet-yeri));
   display: flex;
   gap: 14px;
   align-items: center;
@@ -499,4 +501,42 @@ input {
   min-height: 32px;
   padding: 0;
   accent-color: var(--ahsap);
+}
+
+.rehber {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: min(720px, 94vw);
+  max-height: calc(100dvh - 24px - var(--ust) - var(--alt));
+  padding: 10px 16px;
+  text-align: left;
+}
+
+.rehber header {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.rehber h1 {
+  margin: 0;
+}
+
+.rehber h2 {
+  margin: 10px 0 4px;
+  font-size: 1.05em;
+}
+
+.rehber ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.rehber-icerik {
+  min-height: 0;
+  margin-top: 8px;
+  overflow-y: auto;
 }
