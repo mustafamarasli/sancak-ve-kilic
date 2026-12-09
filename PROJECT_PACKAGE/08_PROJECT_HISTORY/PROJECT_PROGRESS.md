@@ -22,4 +22,6 @@
 - Sıradaki: T-103 simülasyon çekirdeği ve ilk `createGame` / `step` / `hashState` doğrulaması.
 - 2026-12-09: Devir sırasında T-103’ün `4bf03ad`, Faz 1 kapanışının `6978451` ile daha önce kaydedildiği doğrulandı. T-103 için 17 hedefli test, tür denetimi, lint ve derleme geçti. [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-103-111.md#t-103-devir-doğrulaması)
 - Sıradaki: Mevcut Faz 1 kabul ve yerel teslim kanıtını `6978451` üzerinden doğrulamak.
+- 2026-12-09: `6978451` Faz 1 anlık görüntüsünde 57 Vitest testi, tür denetimi, lint ve derleme geçti. WebKit’te elle kayıt, dokunma, 30 saniyelik maç ve bitiş ekranı doğrulandı. Otomatik kayıt hazırlık kontrolü ve 200 birim çizim testi açık. [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-116.md#faz-1-yerel-teslim-denetimi)
+- Sıradaki: WebKit otomatik kayıt başlangıç kontrolünü çizim hızından bağımsız doğrulamak.
 - 2026-12-09: Faz 4 (T-401…T-405) tamamlandı; Vitest 98, Playwright 15 geçti. Yayın, Cloudflare ve iPhone denemesi kullanıcıda ([teslim raporu](TESLIM_RAPORU.md)).
