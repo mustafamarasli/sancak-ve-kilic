@@ -67,6 +67,7 @@ export class MatchRenderer {
   private ring;
   private previousState?: GameState;
   private markerUntil = 0;
+  private cues: { element: HTMLElement; at: Point; born: number }[] = [];
   private owner = 0;
   private sun: DirectionalLight;
   private gpu = true;
@@ -250,6 +251,7 @@ export class MatchRenderer {
     const focus = this.camera.target;
     this.sun.position.set(focus.x - SUN.x * 70, -SUN.y * 70, focus.z - SUN.z * 70);
     this.scene.render();
+    if (this.cues.length) this.updateCues();
   }
 
   private updateVisual(entity: Entity, selected: boolean, changed: boolean, alpha: number): void {
@@ -379,9 +381,43 @@ export class MatchRenderer {
     (this.buildMarker.material as ReturnType<typeof flat>).diffuseColor = Color3.FromHexString(valid ? '#42a777' : '#b64032');
   }
 
-  signal(at: Point): void {
+  signal(at: Point, cue?: { emoji: string; label: string }): void {
     this.marker.position.set(at.x / FP, 0.08, at.y / FP);
     this.markerUntil = performance.now() + 420;
+    if (!cue || !this.canvas.parentElement) return;
+    // Hedefin üstünde yükselip sönen emoji + iş tarifi.
+    for (const old of this.cues.splice(0)) old.element.remove();
+    const element = document.createElement('div');
+    element.className = 'emir-isareti';
+    element.setAttribute('role', 'status');
+    element.style.cssText = 'position:absolute;pointer-events:none;transform:translate(-50%,-100%);display:flex;'
+      + 'flex-direction:column;align-items:center;gap:2px;z-index:5;transition:opacity .35s;'
+      + 'font:600 13px system-ui,sans-serif;color:#fff8e6;text-shadow:0 1px 3px #000,0 0 8px #000';
+    const icon = document.createElement('span');
+    icon.textContent = cue.emoji;
+    icon.style.cssText = 'font-size:34px;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))';
+    const text = document.createElement('span');
+    text.textContent = cue.label;
+    text.style.cssText = 'background:rgba(30,22,12,.72);border:1px solid rgba(238,209,144,.7);border-radius:8px;padding:1px 7px';
+    element.append(icon, text);
+    this.canvas.parentElement.append(element);
+    this.cues.push({ element, at, born: performance.now() });
+  }
+
+  /** Emir işaretlerini hedefe sabitler, yükseltir ve süresi dolunca kaldırır. */
+  private updateCues(): void {
+    const now = performance.now();
+    const left = this.canvas.offsetLeft;
+    const top = this.canvas.offsetTop;
+    this.cues = this.cues.filter(cue => {
+      const age = (now - cue.born) / 1400;
+      if (age >= 1) { cue.element.remove(); return false; }
+      const point = this.project(cue.at);
+      cue.element.style.left = `${left + point.x}px`;
+      cue.element.style.top = `${top + point.y - 18 - age * 26}px`;
+      cue.element.style.opacity = age > 0.7 ? String((1 - age) / 0.3) : '1';
+      return true;
+    });
   }
 
   center(at: Point): void {
@@ -395,14 +431,17 @@ export class MatchRenderer {
     if (angle !== undefined) this.camera.alpha = angle;
   }
 
+  /** Haritayı parmakla tutup sürükleme: içerik parmakla aynı yöne gider (kamera ters yöne). */
   pan(x: number, y: number): void {
-    const speed = this.camera.radius / Math.max(500, this.canvas.clientWidth);
+    // Piksel başına zemin ölçüsü: dokunulan nokta parmağın altında kalır (dikeyde eğim payı).
+    const speed = 2 * this.camera.radius * Math.tan(this.camera.fov / 2) / Math.max(1, this.canvas.clientHeight);
+    y /= Math.max(0.35, Math.cos(this.camera.beta));
     const a = this.camera.alpha;
     const p = this.camera.target;
     this.camera.target.set(
-      Math.min(this.width, Math.max(0, p.x + (Math.sin(a) * x + Math.cos(a) * y) * speed)),
+      Math.min(this.width, Math.max(0, p.x + (Math.sin(a) * x - Math.cos(a) * y) * speed)),
       0,
-      Math.min(this.width, Math.max(0, p.z + (-Math.cos(a) * x + Math.sin(a) * y) * speed)),
+      Math.min(this.width, Math.max(0, p.z + (-Math.cos(a) * x - Math.sin(a) * y) * speed)),
     );
   }
 

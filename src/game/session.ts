@@ -1,7 +1,7 @@
 import { aiControllers, type AiController } from '../ai/controller';
 import { mission, type MissionDefinition } from '../campaign/missions';
 import { evaluate, type MissionProgress, type MissionStatus } from '../campaign/objectives';
-import { boxIntent, tapIntent } from '../input/touch';
+import { boxIntent, commandCue, tapIntent } from '../input/touch';
 import { MatchRenderer } from '../render/match';
 import { buildings, type BuildingId } from '../data/buildings';
 import { canPlace } from '../sim/build';
@@ -164,7 +164,7 @@ export class GameSession {
       this.mode = { kind: 'normal' };
       if (!pick.at) return;
       this.queue({ player: this.owner, type: 'patrol', units: this.ownUnits(), at: pick.at });
-      this.renderer.signal(pick.at);
+      this.renderer.signal(pick.at, { emoji: '🔁', label: 'Devriye' });
       return;
     }
     const intent = tapIntent(this.state, this.owner, this.selected, pick);
@@ -179,7 +179,7 @@ export class GameSession {
       return;
     }
     this.queue(intent.command);
-    this.renderer.signal(intent.at);
+    this.renderer.signal(intent.at, commandCue(this.state, intent));
   }
 
   private ownUnits(): number[] {

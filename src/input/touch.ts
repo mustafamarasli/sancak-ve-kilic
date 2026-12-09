@@ -64,3 +64,35 @@ export function boxIntent(state: GameState, owner: number, inside: (at: Point) =
   const soldiers = units.filter(unit => unit.type !== 'villager');
   return (soldiers.length ? soldiers : units).map(unit => unit.id);
 }
+
+/** Emrin hedefe özgü işareti: emoji ve kısa iş tarifi (dokunulan yerde belirir). */
+export interface CommandCue { emoji: string; label: string }
+
+const resourceCues: Record<string, CommandCue> = {
+  tree: { emoji: '🪓', label: 'Odun kes' },
+  stone: { emoji: '⛏️', label: 'Taş çıkar' },
+  gold: { emoji: '💰', label: 'Altın çıkar' },
+  berries: { emoji: '🫐', label: 'Meyve topla' },
+  deer: { emoji: '🏹', label: 'Avlan' },
+};
+
+export function commandCue(state: GameState, intent: Extract<TapIntent, { kind: 'command' }>): CommandCue {
+  const { command } = intent;
+  const target = 'target' in command ? find(state, command.target) : undefined;
+  switch (command.type) {
+    case 'attack':
+      return target?.kind === 'building' ? { emoji: '🔥', label: 'Binaya saldır' } : { emoji: '⚔️', label: 'Saldır' };
+    case 'gather':
+      if (target?.kind === 'resource') return resourceCues[target.type] ?? { emoji: '🧺', label: 'Topla' };
+      return { emoji: '🌾', label: 'Tarlada çalış' };
+    case 'repair':
+      return target && target.kind === 'building' && !isComplete(target)
+        ? { emoji: '🔨', label: 'İnşa et' } : { emoji: '🔧', label: 'Onar' };
+    case 'setRally':
+      return { emoji: '🚩', label: 'Toplanma yeri' };
+    case 'patrol':
+      return { emoji: '🔁', label: 'Devriye' };
+    default:
+      return target?.kind === 'resource' ? { emoji: '🚶', label: 'Oraya git' } : { emoji: '🚶', label: 'Yürü' };
+  }
+}
