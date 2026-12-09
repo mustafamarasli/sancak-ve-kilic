@@ -41,3 +41,8 @@
 | D-037 | 2026-12-08 | Modeller önce kodla üretilen low-poly; CC0 GLB Faz 4'te eklenir | Ağ/indirme bağımlılığı olmadan oynanabilir MVP | Onerilen (v1.0.0) |
 | D-038 | 2026-12-08 | Kod sunucuda `/home/ai/projeler/Sancak ve Kılıç` kökünde, yerel git; push yok (D-032) | Çalışma ortamı | Onerilen (v1.0.0) |
 | D-039 | 2026-12-09 | fake-indexeddb eklenmedi; AC-11 hash Vitest'te serialize ile, IndexedDB Playwright'ta gerçek tarayıcıda doğrulanır | Yeni bağımlılık ve onay gerektirmeden aynı kapsam | Onerilen (Claude) |
+| D-040 | 2026-12-09 | wrangler 4.172.1, miniflare 5.20261207.1, @cloudflare/workers-types eklendi (tam sürüm, MIT/Apache, resmî Cloudflare); workerd/esbuild kurulum betiklerine izin verildi | Kullanıcı onayı (2026-12-09) | Kullanıcı |
+| D-041 | 2026-12-09 | Worker testleri `wrangler dev --local` (Miniflare/workerd) alt süreciyle, geçici D1 deposunda | Miniflare 5 alt düzey API'si sık değişiyor; wrangler yapılandırmasıyla aynı ortam | Onerilen (Claude) |
+| D-042 | 2026-12-09 | Hız sınırı D1 `rate_limits` tablosunda sabit pencere sayacı (kayıt: IP başına 10/saat; giriş: IP+kullanıcı 10/10 dk; arkadaş/oda: kullanıcı başına 60/saat) | Ek servis gerektirmez | Onerilen (Claude) |
+| D-043 | 2026-12-09 | WebSocket kimliği ilk mesajla (`hello`), adres satırında belirteç yok; API alanları `phrase` (parola) ve `kimlik` (belirteç) | Belirteç günlüklere düşmez | Onerilen (Claude) |
+| D-044 | 2026-12-09 | Lockstep istemci tetikli: tur, tüm insan koltuklarının gönderimi gelince yayınlanır; sunucu simüle etmez. Takım = koltuk % 2 | Sunucu saatine/alarma gerek yok, deterministik | Onerilen (Claude) |

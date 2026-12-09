@@ -47,3 +47,4 @@
 - T-205 Faz 2 kapanış: AC-16 (82 Vitest + 8 Playwright)
 
 **Faz 2 (Osmanlı kampanyası) tamamlandı — 2026-12-09.**
+- T-301…T-304 çevrimiçi sunucu: Cloudflare Worker, D1 şeması, hesap (PBKDF2 + imzalı oturum, hız sınırı), arkadaş, maç geçmişi, Room Durable Object lockstep röle

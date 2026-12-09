@@ -15,4 +15,5 @@
 | T-203 | tamamlandı | 2026-12-09 | Görev 1–4 betik testleri; çiftlik yığılma hatası (sim) ve AI kaynak keşfi düzeltildi. [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-203.md) |
 | T-204 | tamamlandı | 2026-12-09 | Görev 5–8 betik testleri. [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-204.md) |
 | T-205 | tamamlandı | 2026-12-09 | Faz 2 kapanış: AC-16 yeşil. [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-205.md) |
-| T-301 ve sonrası | başlamadı | 2026-12-09 | Faz 3 (çevrimiçi + hesap, Cloudflare Worker). Codex `src/audio/sound.ts` taslağı commit dışı (T-402). |
+| T-301 … T-304 | tamamlandı | 2026-12-09 | Worker + D1 + Room DO, hesap/arkadaş/maç geçmişi, lockstep röle; AC-17, AC-18 Vitest yeşil. [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-301-304.md) |
+| T-305 ve sonrası | başlamadı | 2026-12-09 | Sırada T-305 istemci lobi UI. Codex `src/audio/sound.ts` taslağı commit dışı (T-402). |
