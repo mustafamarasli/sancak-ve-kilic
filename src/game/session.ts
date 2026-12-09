@@ -22,6 +22,8 @@ export interface SessionStats {
   readonly frames: number;
   readonly units: number;
   readonly winner: number | null;
+  /** Yüklenen CC0 model dosyası sayısı (0: hepsi kodla çiziliyor). */
+  readonly models: number;
 }
 
 export type InputMode =
@@ -203,6 +205,7 @@ export class GameSession {
     return {
       tick: this.state.tick, frames: this.frames, winner: this.state.winner,
       units: this.state.entities.filter(entity => entity.kind === 'unit').length,
+      models: this.renderer.modelCount.loaded,
     };
   }
 

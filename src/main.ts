@@ -30,6 +30,7 @@ interface DebugHooks {
   units(owner: number): { id: number; type: string }[];
   finish(winner: number): void;
   hash(): string | undefined;
+  view(x: number, y: number, radius: number, angle?: number): void;
 }
 
 declare global {
@@ -299,10 +300,17 @@ if (import.meta.env.DEV) {
       if (session) session.state.winner = winner;
     },
     hash: () => session && hashState(session.state),
+    view: (x, y, radius, angle) => session?.renderer.view({ x: x * 1000, y: y * 1000 }, radius, angle),
   };
 }
 
 const params = new URLSearchParams(location.search);
 const armies = Number(params.get('ordu') ?? 0);
-if (params.has('hizli') || (Number.isInteger(armies) && armies > 0)) start(defaultSkirmish, armies);
+if (import.meta.env.DEV && params.has('modeller')) {
+  void import('./game/gallery').then(({ galleryState }) => {
+    start(galleryState());
+    const middle = session!.state.map.width * 500;
+    session!.renderer.center({ x: middle, y: middle + 1000 });
+  });
+} else if (params.has('hizli') || (Number.isInteger(armies) && armies > 0)) start(defaultSkirmish, armies);
 else showMenu();

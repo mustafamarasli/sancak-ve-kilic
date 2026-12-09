@@ -17,6 +17,7 @@ import { FP, type Point } from '../sim/fixed';
 import type { Entity, GameState } from '../sim/types';
 import { visible } from '../sim/vision';
 import { flat, Models, teamColors } from './procedural/models';
+import { useModels } from './catalog';
 import { drawable } from './visibility';
 
 export const terrainColors = ['#819154', '#355b61', '#706c61', '#586e43'];
@@ -27,6 +28,7 @@ interface Visual {
   ring?: InstancedMesh;
   prior: Point;
   current: Point;
+  facing?: number;
 }
 
 export class MatchRenderer {
@@ -45,6 +47,7 @@ export class MatchRenderer {
   private previousState?: GameState;
   private markerUntil = 0;
   private owner = 0;
+  readonly modelsReady: Promise<void>;
 
   constructor(readonly canvas: HTMLCanvasElement) {
     this.engine = new Engine(canvas, true, { preserveDrawingBuffer: false, stencil: true });
@@ -75,6 +78,13 @@ export class MatchRenderer {
     fogGround.material = fogMaterial;
     fogGround.isPickable = false;
     this.models = new Models(scene);
+    // CC0 modeller arka planda yüklenir; bitince görseller GLB ile yeniden kurulur.
+    // Yazılımsal çizicide (GPU yok) ~1000 üçgenlik karakterler 200 birimde akıcılığı bozar: kodla çizilen kalır.
+    this.modelsReady = (useModels(this.engine.getGlInfo().renderer) ? this.models.preload(import.meta.env.BASE_URL) : Promise.resolve()).then(() => {
+      if (this.scene.isDisposed || this.models.loaded === 0) return;
+      this.clearVisuals();
+      this.models.reset();
+    });
     this.ring = CreateTorus('selection', { diameter: 1, thickness: 0.05, tessellation: 24 }, scene);
     this.ring.material = flat(scene, '#eed190');
     this.ring.isVisible = false;
@@ -91,13 +101,22 @@ export class MatchRenderer {
     this.buildMarker.setEnabled(false);
   }
 
-  load(state: GameState, owner: number, focus = true): void {
-    this.owner = owner;
+  /** Yüklenen CC0 model sayısı ve toplamı. */
+  get modelCount(): { loaded: number; total: number } {
+    return { loaded: this.models.loaded, total: this.models.total };
+  }
+
+  private clearVisuals(): void {
     for (const visual of this.visuals.values()) {
       visual.parts.forEach(part => part.dispose());
       visual.ring?.dispose();
     }
     this.visuals.clear();
+  }
+
+  load(state: GameState, owner: number, focus = true): void {
+    this.owner = owner;
+    this.clearVisuals();
     const width = this.width = state.map.width;
     this.ground.position.set(width / 2, 0, width / 2);
     this.ground.scaling.set(width, 1, width);
@@ -180,6 +199,10 @@ export class MatchRenderer {
     if (changed) {
       visual.prior = visual.current;
       visual.current = { x: entity.x, y: entity.y };
+      const dx = visual.current.x - visual.prior.x;
+      const dz = visual.current.y - visual.prior.y;
+      // Yürüyen birim gittiği yöne döner (model önü +z).
+      if (entity.kind === 'unit' && (dx || dz)) visual.facing = Math.atan2(dx, dz);
     }
     const posX = (visual.prior.x + (visual.current.x - visual.prior.x) * alpha) / FP;
     const posZ = (visual.prior.y + (visual.current.y - visual.prior.y) * alpha) / FP;
@@ -189,7 +212,8 @@ export class MatchRenderer {
       const part = model[index];
       instance.scaling.set(scale, scale * height, scale);
       instance.position.set(posX + part.x * scale, part.y * scale * height, posZ + part.z * scale);
-      instance.rotation.y = part.angle;
+      // Modellerin önü +z; kamera -z tarafında olduğundan duran varlıklar kameraya döner.
+      instance.rotation.y = part.angle + (visual.facing ?? Math.PI);
     }
     if (selected && !visual.ring) {
       visual.ring = this.ring.createInstance('selected');
@@ -234,6 +258,13 @@ export class MatchRenderer {
 
   center(at: Point): void {
     this.camera.target.set(at.x / FP, 0, at.y / FP);
+  }
+
+  /** Geliştirme/test: kamerayı noktaya ve uzaklığa ayarlar. */
+  view(at: Point, radius: number, angle?: number): void {
+    this.center(at);
+    this.camera.radius = radius;
+    if (angle !== undefined) this.camera.alpha = angle;
   }
 
   pan(x: number, y: number): void {

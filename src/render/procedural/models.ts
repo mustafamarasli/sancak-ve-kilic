@@ -8,6 +8,11 @@ import { VertexBuffer } from '@babylonjs/core/Buffers/buffer.js';
 import type { Scene } from '@babylonjs/core/scene.js';
 import { units } from '../../data/units';
 import type { Entity } from '../../sim/types';
+import { loadTemplate } from '../assets';
+import { catalog, catalogFiles, type PartSpec } from '../catalog';
+
+type FilePart = Extract<PartSpec, { file: string }>;
+type ShapePart = Extract<PartSpec, { shape: string }>;
 
 export const teamColors = ['#227674', '#b94737', '#716aab', '#bc8a2c', '#348c55', '#ab587b'];
 
@@ -29,8 +34,106 @@ export function flat(scene: Scene, hex: string): StandardMaterial {
 export class Models {
   private models = new Map<string, Part[]>();
   private materials = new Map<string, StandardMaterial>();
+  private templates = new Map<string, Mesh>();
+  private fits = new Map<string, Mesh>();
+  /** Yüklenen GLB sayısı / katalogdaki GLB sayısı. */
+  loaded = 0;
+  readonly total = catalogFiles().length;
 
   constructor(private scene: Scene) {}
+
+  /**
+   * Katalogdaki CC0 modelleri yükler; yüklenemeyen dosyanın türleri kodla çizilen modelde kalır.
+   * Bitince çağıran görselleri yeniden kurar (`reset`).
+   */
+  async preload(base: string): Promise<void> {
+    await Promise.all(catalogFiles().map(async file => {
+      try {
+        this.templates.set(file, await loadTemplate(this.scene, base, file));
+        this.loaded++;
+      } catch (error) {
+        console.warn('Model yüklenemedi, kodla çizilen model kullanılır:', file, error);
+      }
+    }));
+  }
+
+  /** Model önbelleğini boşaltır; sonraki `get` yeni yüklenen GLB'leri kullanır. */
+  reset(): void {
+    const shared = new Set(this.fits.values());
+    for (const parts of this.models.values()) for (const part of parts) if (!shared.has(part.mesh)) part.mesh.dispose();
+    this.models.clear();
+  }
+
+  /** Katalog modeli: tüm GLB'leri yüklüyse parçalar, değilse `undefined`. */
+  private fromCatalog(entity: Entity, color: string): Part[] | undefined {
+    const found = catalog(entity);
+    if (!found || !found.parts.every(part => !('file' in part) || this.templates.has(part.file))) return undefined;
+    const name = `glb:${found.name}:${color}`;
+    const existing = this.models.get(name);
+    if (existing) return existing;
+    const files = found.parts.filter((part): part is FilePart => 'file' in part);
+    const shapes = found.parts.filter((part): part is ShapePart => 'shape' in part).map(part => part.shape);
+    const parts: Part[] = files.map(part => ({ mesh: this.fitted(part), x: 0, y: 0, z: 0, angle: 0 }));
+    if (shapes.length) parts.push({ mesh: this.shapes(name, shapes, color), x: 0, y: 0, z: 0, angle: 0 });
+    // Ölçülmüş GLB'ler türler arasında paylaşılır; `reset` onları silmez.
+    this.models.set(name, parts);
+    return parts;
+  }
+
+  /** Şablonun ölçülüp konumlanmış kopyası (parça tanımı başına bir kez). */
+  private fitted(part: FilePart): Mesh {
+    const name = `${part.file}:${part.fit}:${part.size}:${part.x ?? 0}:${part.y ?? 0}:${part.z ?? 0}:${part.angle ?? 0}`;
+    const existing = this.fits.get(name);
+    if (existing) return existing;
+    const mesh = this.templates.get(part.file)!.clone(name, null, true, false)!;
+    mesh.makeGeometryUnique();
+    mesh.refreshBoundingInfo();
+    const { minimum, maximum } = mesh.getBoundingInfo().boundingBox;
+    const extent = part.fit === 'height' ? maximum.y - minimum.y : Math.max(maximum.x - minimum.x, maximum.z - minimum.z);
+    const scale = part.size / Math.max(extent, 1e-4);
+    mesh.position.set(-(minimum.x + maximum.x) / 2 * scale, -minimum.y * scale, -(minimum.z + maximum.z) / 2 * scale);
+    mesh.scaling.setAll(scale);
+    mesh.bakeCurrentTransformIntoVertices();
+    mesh.rotation.y = part.angle ?? 0;
+    mesh.position.set(part.x ?? 0, part.y ?? 0, part.z ?? 0);
+    mesh.bakeCurrentTransformIntoVertices();
+    mesh.refreshBoundingInfo();
+    mesh.isVisible = false;
+    mesh.isPickable = false;
+    this.fits.set(name, mesh);
+    return mesh;
+  }
+
+  /** Takım rengi halkası ve at: tek birleşik, köşe renkli parça. */
+  private shapes(name: string, shapes: ShapePart['shape'][], color: string): Mesh {
+    const pieces: Mesh[] = [];
+    const paint = (mesh: Mesh, hex: string, x: number, y: number, z: number) => {
+      mesh.position.set(x, y, z);
+      mesh.bakeCurrentTransformIntoVertices();
+      const tint = Color3.FromHexString(hex);
+      const colors = new Float32Array(mesh.getTotalVertices() * 4);
+      for (let i = 0; i < colors.length; i += 4) colors.set([tint.r, tint.g, tint.b, 1], i);
+      mesh.setVerticesData(VertexBuffer.ColorKind, colors);
+      pieces.push(mesh);
+    };
+    const box = (w: number, h: number, d: number, hex: string, x: number, y: number, z: number) =>
+      paint(CreateBox(name, { width: w, height: h, depth: d }, this.scene), hex, x, y, z);
+    for (const shape of shapes) {
+      if (shape === 'disc') {
+        paint(CreateCylinder(name, { diameter: 0.62, height: 0.03, tessellation: 14 }, this.scene), color, 0, 0.03, 0);
+      } else {
+        box(0.5, 0.42, 0.95, '#806348', 0, 0.46, 0);
+        box(0.24, 0.34, 0.3, '#a78b63', 0, 0.72, 0.48);
+        for (const x of [-0.16, 0.16]) for (const z of [-0.34, 0.34]) box(0.12, 0.44, 0.12, '#65452f', x, 0.22, z);
+      }
+    }
+    const merged = Mesh.MergeMeshes(pieces, true, true)!;
+    merged.name = `${name}:şekil`;
+    merged.material = this.shared();
+    merged.isVisible = false;
+    merged.isPickable = false;
+    return merged;
+  }
 
   private shared(): StandardMaterial {
     let material = this.materials.get('vertex');
@@ -43,6 +146,8 @@ export class Models {
 
   get(entity: Entity): Part[] {
     const color = entity.kind === 'resource' ? '#778449' : teamColors[entity.owner % teamColors.length];
+    const glb = this.fromCatalog(entity, color);
+    if (glb) return glb;
     const key = `${entity.type}:${color}`;
     const existing = this.models.get(key);
     if (existing) return existing;

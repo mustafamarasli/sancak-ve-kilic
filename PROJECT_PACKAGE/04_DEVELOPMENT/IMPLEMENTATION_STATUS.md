@@ -17,4 +17,5 @@
 | T-205 | tamamlandı | 2026-12-09 | Faz 2 kapanış: AC-16 yeşil. [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-205.md) |
 | T-301 … T-304 | tamamlandı | 2026-12-09 | Worker + D1 + Room DO, hesap/arkadaş/maç geçmişi, lockstep röle; AC-17, AC-18 Vitest yeşil. [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-301-304.md) |
 | T-305, T-306 | tamamlandı | 2026-12-09 | Çevrimiçi menü, lobi, oda, lockstep oturum; senkron hatası ekranı, 30 sn yeniden bağlanma. Faz 3 kapandı. [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-305-306.md) |
-| T-401 ve sonrası | başlamadı | 2026-12-09 | Faz 4 (cila ve yayın). Codex `src/audio/sound.ts` taslağı commit dışı (T-402). |
+| T-401 | tamamlandı | 2026-12-09 | Kenney CC0 modeller (birimler, kuşatma, sur, ağaç, taş), katalog, yedeğe düşme, yazılımsal çizicide kapalı. [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-401.md) |
+| T-402 ve sonrası | başlamadı | 2026-12-09 | Sırada T-402 ses. Codex `src/audio/sound.ts` taslağı commit dışı. |
