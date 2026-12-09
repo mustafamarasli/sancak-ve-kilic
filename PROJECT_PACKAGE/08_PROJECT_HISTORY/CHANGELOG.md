@@ -41,3 +41,4 @@
 
 **Faz 1 (AI'a karşı serbest savaş) tamamlandı — 2026-12-09.**
 - T-201 kampanya görev altyapısı: tetikleyiciler, hedef listesi, sıralı görev kilidi
+- T-202 ara sahneler: 5 tür kodla çizilen SVG sahne, 8 görevin giriş/kapanış metni

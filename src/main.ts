@@ -1,3 +1,4 @@
+import { cutscenes } from './campaign/cutscene';
 import { startMission } from './campaign/missions';
 import type { MissionProgress } from './campaign/objectives';
 import { campaignStrings, strings } from './data/strings';
@@ -10,6 +11,7 @@ import type { Point } from './sim/fixed';
 import { el } from './ui/dom';
 import { Hud } from './ui/hud';
 import { campaignScreen } from './ui/campaign';
+import { showCutscene } from './ui/cutscene';
 import { mainMenu, skirmishSetup } from './ui/menu';
 import { savesScreen } from './ui/saves';
 import './ui/styles.css';
@@ -75,9 +77,19 @@ function showMenu(): void {
 
 function showCampaign(): void {
   void completedMissions().catch(() => []).then(done => campaignScreen(screens, done, id => {
-    const { state, progress } = startMission(id);
-    start(state, 0, progress);
+    cutscene(id, 'intro', () => {
+      const { state, progress } = startMission(id);
+      start(state, 0, progress);
+    });
   }, showMenu));
+}
+
+/** Görev öncesi ve zafer sonrası ara sahne. */
+function cutscene(id: number, part: 'intro' | 'outro', next: () => void): void {
+  const scene = cutscenes[id];
+  canvas!.hidden = true;
+  showCutscene(screens, scene.scene, campaignStrings.missions[id as keyof typeof campaignStrings.missions], scene.year,
+    scene[part], next);
 }
 
 function start(source: GameConfig | GameState, armies = 0, progress?: MissionProgress): void {
@@ -101,11 +113,20 @@ function start(source: GameConfig | GameState, armies = 0, progress?: MissionPro
   const timer = window.setInterval(autosave, AUTOSAVE_MS);
   document.addEventListener('visibilitychange', hidden);
   window.addEventListener('pagehide', autosave);
+  let won = false;
   const hud = new Hud(current, {
-    quit: () => (missionId ? showCampaign : showMenu)(),
+    quit: () => {
+      if (!missionId) return showMenu();
+      if (!won) return showCampaign();
+      teardown?.();
+      teardown = undefined;
+      session = undefined;
+      cutscene(missionId, 'outro', showCampaign);
+    },
     save, saves: savedList,
-    ended: won => {
-      if (won && missionId) void completeMission(missionId).catch(() => undefined);
+    ended: victory => {
+      won = victory;
+      if (victory && missionId) void completeMission(missionId).catch(() => undefined);
     },
   });
   const detach = attachPointer(current.renderer, {

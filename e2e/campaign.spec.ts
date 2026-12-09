@@ -7,6 +7,10 @@ test('AC-16: görev 1 hedef listesiyle başlar, zaferle görev 2 açılır ve il
   await page.getByRole('button', { name: 'Kampanya' }).click();
   await expect(page.getByRole('button', { name: /^2\. Bursa Kuşatması · Kilitli/ })).toBeDisabled();
   await page.getByRole('button', { name: /^1\. Söğüt/ }).click();
+  const intro = page.getByRole('dialog', { name: 'Söğüt’ün Kuruluşu' });
+  await expect(intro.getByRole('img', { name: 'Söğüt’ün Kuruluşu · 1299' })).toBeVisible();
+  await expect(intro).toContainText('Osman Bey');
+  await intro.getByRole('button', { name: 'Geç' }).click();
   const goals = page.getByRole('region', { name: 'Hedefler' });
   await expect(goals).toContainText('20 köylüye ulaş');
   await expect(goals).toContainText('(3/20)');
@@ -16,6 +20,9 @@ test('AC-16: görev 1 hedef listesiyle başlar, zaferle görev 2 açılır ve il
   await expect(dialog).toBeVisible();
   await page.waitForTimeout(300);
   await dialog.getByRole('button', { name: 'Ana menü' }).click();
+  const outro = page.getByRole('dialog', { name: 'Söğüt’ün Kuruluşu' });
+  await expect(outro).toContainText('kasabaya');
+  await outro.getByRole('button', { name: 'Geç' }).click();
   await expect(page.getByRole('button', { name: /^1\. Söğüt.*✓/ })).toBeVisible();
   await page.reload();
   await page.getByRole('button', { name: 'Kampanya' }).click();

@@ -5,6 +5,7 @@ export const strings = {
   boxSelect: 'Kutu',
   boxSelectLabel: 'Kutu seçimi',
   rotate: 'Telefonu yan çevirin',
+  cutscene: { skip: 'Geç' },
   menu: {
     continue: 'Devam Et', skirmish: 'Serbest Savaş', campaign: 'Kampanya', online: 'Çevrimiçi',
     saves: 'Kayıtlı Oyunlar', settings: 'Ayarlar', soon: 'Yakında',

@@ -347,3 +347,33 @@ label {
 .menu nav.gorevler button:last-child {
   grid-column: 1 / -1;
 }
+
+.ara-sahne {
+  width: min(640px, 94vw);
+  padding: 10px 16px;
+}
+
+.ara-sahne .sahne {
+  display: block;
+  width: 100%;
+  max-height: 42vh;
+  border: 2px solid var(--ahsap);
+  border-radius: 6px;
+}
+
+.ara-sahne h1 {
+  margin: 8px 0 0;
+  font-size: 22px;
+}
+
+.ara-sahne .yil {
+  margin: 0;
+  color: #7a5a2a;
+  font-weight: bold;
+}
+
+.ara-sahne p {
+  margin: 4px 0 8px;
+  font-size: 15px;
+  line-height: 1.35;
+}

@@ -11,4 +11,5 @@
 | T-115 | tamamlandı | 2026-12-09 | IndexedDB kayıt, 5 yuva + otomatik, Devam Et, Kayıtlı Oyunlar; AC-11. [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-115.md) |
 | T-116 | tamamlandı | 2026-12-09 | Faz 1 kapanış: AC-21 0,87 ms; AC-14 çizim testi; Faz 1 AC tablosu yeşil. [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-116.md) |
 | T-201 | tamamlandı | 2026-12-09 | Tetikleyici/hedef altyapısı, 8 görev tanımı, kampanya menüsü, hedef listesi, ilerleme kaydı. [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-201.md) |
-| T-202 ve sonrası | başlamadı | 2026-12-09 | Sırada T-202 ara sahneler. Codex `src/audio/sound.ts` taslağı commit dışı (T-402). |
+| T-202 | tamamlandı | 2026-12-09 | Kodla çizilen SVG ara sahneler + metin + Geç; giriş ve kapanış. [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-202.md) |
+| T-203 ve sonrası | başlamadı | 2026-12-09 | Sırada T-203 görev 1–4 betik testleri. Codex `src/audio/sound.ts` taslağı commit dışı (T-402). |

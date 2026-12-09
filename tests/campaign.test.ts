@@ -97,3 +97,13 @@ test('görevler sırayla açılır', async () => {
   expect(unlocked([1, 2])).toEqual([1, 2, 3]);
   expect(unlocked([1, 2, 3, 4, 5, 6, 7, 8])).toHaveLength(8);
 });
+
+test('her görevin giriş ve kapanış ara sahnesi vardır', async () => {
+  const { cutscenes } = await import('../src/campaign/cutscene');
+  for (const definition of missions) {
+    const scene = cutscenes[definition.id];
+    expect(scene.intro.length, `görev ${definition.id}`).toBeGreaterThan(40);
+    expect(scene.outro.length).toBeGreaterThan(30);
+    expect(scene.year).toMatch(/^1[234]\d\d$/);
+  }
+});
