@@ -28,4 +28,5 @@
 - Sıradaki: WebKit 200 birim çizim performansını profilleyip açık kabul testini doğrulamak.
 - 2026-12-09: `6978451` WebKit profilinde canlı maç 9,79 kare/sn ve 20,06 tick/sn verdi. Sabit 208 birimde %75 ölçek 9,57’den 10,47 kare/sn’ye çıktı. [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-116.md#webkit-200-birim-çizim-profili)
 - Sıradaki: Donanım hızlandırmalı WebKit ortamında 200 birim çizim eşiğini doğrulamak.
+- 2026-12-09: Oracle DRM sorgusunda Virtio 3B özelliği `0`, aynı düğümü kullanan Playwright konteynerinde `GL_RENDERER` `llvmpipe` çıktı. 200 birim kabul koşusu için donanım hızlandırmalı WebKit ortamı gerekiyor. [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-116.md#oracle-webkit-donanım-hızlandırma-kontrolü)
 - 2026-12-09: Faz 4 (T-401…T-405) tamamlandı; Vitest 98, Playwright 15 geçti. Yayın, Cloudflare ve iPhone denemesi kullanıcıda ([teslim raporu](TESLIM_RAPORU.md)).
