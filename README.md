@@ -27,5 +27,8 @@ Yayın derlemesi (`VITE_OYUN_KAPI=1`) Oyun Kapısı giriş betiğini içerir; ye
 
 ## Varlıklar ve lisanslar
 - 3B modeller: Kenney (CC0) — [`public/models/KAYNAKLAR.md`](public/models/KAYNAKLAR.md)
-- Müzik ve efektler kodla sentezlenir. Birim cevapları isteğe bağlı: `tools/voices.sh` (Piper; model lisanslarını önce okuyun).
+- Müzik ve efektler kodla sentezlenir.
+- Birim cevapları Mustafa'nın Türkçe seslendirmesidir: metin `src/data/voiceLines.json` (6 medeniyet × 9 birim × 3 olay),
+  kayıt sayfası `tools/ses-kayit` (servis `sancak-ses-kayit`, adres `https://oracle-sunucu.tailfb86bb.ts.net:10000/ses-kayit/`).
+  İşlenmiş sesler `public/audio/voices/<medeniyet>/<birim>-<olay>.mp3`; kaydı olmayan satırda sentez nara çalar.
 - Logo: `assets/branding/` (SVG kaynak, PNG boyutları, ICO).

@@ -22,3 +22,5 @@ test-results/
 .piper/
 *.bak
 .playwright-mcp/
+seslendirme/ham/
+__pycache__/

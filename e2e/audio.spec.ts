@@ -18,6 +18,11 @@ test('T-402: ses ayarları kaydedilir ve yeniden açılışta korunur', async ({
 test('T-402: dokunuş sesi açar; seçim, komut, birim cevabı ve üretim sesleri çalar', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
+  const voices: string[] = [];
+  page.on('response', response => {
+    const file = /audio\/voices\/(\w+\/[\w-]+)\.mp3/.exec(response.url())?.[1];
+    if (file) voices.push(`${file} ${response.status()}`);
+  });
   await page.goto('/?ordu=12');
   await expect.poll(async () => (await page.evaluate(() => window.sancak?.()))?.frames ?? 0).toBeGreaterThan(10);
   const soldier = await page.evaluate(() => window.sancakTest!.units(0).find(unit => unit.type === 'swordsman')!.id);
@@ -28,6 +33,8 @@ test('T-402: dokunuş sesi açar; seçim, komut, birim cevabı ve üretim sesler
   await page.touchscreen.tap(ground.x, ground.y);
   await expect.poll(async () => (await sounds(page)).command ?? 0).toBeGreaterThanOrEqual(1);
   expect((await sounds(page)).voice).toBe(2);
+  // Seslendirme kaydı birim türü ve emre göre indirilir (Mustafa'nın Türkçe kaydı).
+  await expect.poll(() => voices.join(' | ')).toMatch(/\/swordsman-select (200|206).*\/swordsman-move (200|206)/);
   // Merkezden köylü üret: birim çıkınca "trained" efekti.
   await page.getByRole('button', { name: 'Merkez' }).tap();
   await page.getByRole('button', { name: /^Köylü/ }).first().tap();

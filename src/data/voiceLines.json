@@ -1,0 +1,657 @@
+{
+  "_aciklama": "Birim seslendirme metinleri (tümü Türkçe). ton: medeniyetin seslendirme üslubu. Dosya adı: <medeniyet>/<birim>-<olay>.mp3",
+  "events": {
+    "select": "Seçilince",
+    "move": "Yürü emri",
+    "attack": "Saldır emri",
+    "work": "Çalış emri (topla / inşa et)"
+  },
+  "units": {
+    "villager": "İşçi",
+    "swordsman": "Kılıçlı",
+    "spearman": "Mızraklı",
+    "archer": "Okçu",
+    "scoutCavalry": "Keşif atlısı",
+    "knight": "Şövalye / ağır atlı",
+    "batteringRam": "Koçbaşı (mürettebat)",
+    "catapult": "Mancınık (mürettebat)",
+    "janissary": "Yeniçeri",
+    "longbowman": "Uzun yaylı okçu",
+    "armoredKnight": "Zırhlı şövalye",
+    "steppeArcher": "Bozkır okçusu",
+    "repeatingCrossbowman": "Seri tatar yaycı",
+    "legionary": "Lejyoner"
+  },
+  "civs": {
+    "ottomans": {
+      "language": "Türkçe",
+      "units": {
+        "villager": {
+          "select": {
+            "metin": "Buyur efendim!"
+          },
+          "move": {
+            "metin": "Yola düştüm!"
+          },
+          "work": {
+            "metin": "Kolları sıvadım!"
+          }
+        },
+        "swordsman": {
+          "select": {
+            "metin": "Kılıcım emrinde!"
+          },
+          "move": {
+            "metin": "Emredersin!"
+          },
+          "attack": {
+            "metin": "Vurun!"
+          }
+        },
+        "spearman": {
+          "select": {
+            "metin": "Mızrak hazır!"
+          },
+          "move": {
+            "metin": "Saf tutun, yürüyün!"
+          },
+          "attack": {
+            "metin": "Mızrakları indir!"
+          }
+        },
+        "archer": {
+          "select": {
+            "metin": "Okum yayımda!"
+          },
+          "move": {
+            "metin": "Gidiyoruz!"
+          },
+          "attack": {
+            "metin": "Atın oku!"
+          }
+        },
+        "scoutCavalry": {
+          "select": {
+            "metin": "Atım eğerli!"
+          },
+          "move": {
+            "metin": "Dörtnala!"
+          },
+          "attack": {
+            "metin": "Sür üstüne!"
+          }
+        },
+        "knight": {
+          "select": {
+            "metin": "Sipahi emrinde!"
+          },
+          "move": {
+            "metin": "Atlar ileri!"
+          },
+          "attack": {
+            "metin": "Allah Allah!"
+          }
+        },
+        "batteringRam": {
+          "select": {
+            "metin": "Koçbaşı hazır!"
+          },
+          "move": {
+            "metin": "İtin, itin!"
+          },
+          "attack": {
+            "metin": "Kapıyı kırın!"
+          }
+        },
+        "catapult": {
+          "select": {
+            "metin": "Mancınık kuruldu!"
+          },
+          "move": {
+            "metin": "Çekin şunu!"
+          },
+          "attack": {
+            "metin": "Taşı salın!"
+          }
+        },
+        "janissary": {
+          "select": {
+            "metin": "Yeniçeri emrinde!"
+          },
+          "move": {
+            "metin": "Mehter çalsın, yürüyelim!"
+          },
+          "attack": {
+            "metin": "Ateş!"
+          }
+        }
+      },
+      "ton": "Gür, kendinden emin; mehter havası."
+    },
+    "english": {
+      "language": "Türkçe",
+      "units": {
+        "villager": {
+          "select": {
+            "metin": "Buyurun, lordum?"
+          },
+          "move": {
+            "metin": "Yoldayım."
+          },
+          "work": {
+            "metin": "Hemen işe!"
+          }
+        },
+        "swordsman": {
+          "select": {
+            "metin": "Çelik hazır!"
+          },
+          "move": {
+            "metin": "İleri!"
+          },
+          "attack": {
+            "metin": "Girişin şunlara!"
+          }
+        },
+        "spearman": {
+          "select": {
+            "metin": "Mızraklar kalksın!"
+          },
+          "move": {
+            "metin": "Yola çıkıyoruz."
+          },
+          "attack": {
+            "metin": "Diren ve vur!"
+          }
+        },
+        "archer": {
+          "select": {
+            "metin": "Yay kuruldu!"
+          },
+          "move": {
+            "metin": "Yürüyoruz."
+          },
+          "attack": {
+            "metin": "Bırakın!"
+          }
+        },
+        "scoutCavalry": {
+          "select": {
+            "metin": "Atlı burada!"
+          },
+          "move": {
+            "metin": "Yola çıkıyorum!"
+          },
+          "attack": {
+            "metin": "Hücum!"
+          }
+        },
+        "knight": {
+          "select": {
+            "metin": "Kral ve vatan için!"
+          },
+          "move": {
+            "metin": "Emrettiğiniz gibi."
+          },
+          "attack": {
+            "metin": "Aziz George için!"
+          }
+        },
+        "batteringRam": {
+          "select": {
+            "metin": "Koçbaşı hazır."
+          },
+          "move": {
+            "metin": "İtin!"
+          },
+          "attack": {
+            "metin": "Kırın şunu!"
+          }
+        },
+        "catapult": {
+          "select": {
+            "metin": "Mancınık dolu."
+          },
+          "move": {
+            "metin": "Çekin!"
+          },
+          "attack": {
+            "metin": "Salın!"
+          }
+        },
+        "longbowman": {
+          "select": {
+            "metin": "Uzun yay hazır, efendim."
+          },
+          "move": {
+            "metin": "Baş üstüne, yürüyoruz."
+          },
+          "attack": {
+            "metin": "Oku tak... bırak!"
+          }
+        }
+      },
+      "ton": "Ağır başlı, saygılı; \"lordum\" der."
+    },
+    "french": {
+      "language": "Türkçe",
+      "units": {
+        "villager": {
+          "select": {
+            "metin": "Buyurun, senyörüm?"
+          },
+          "move": {
+            "metin": "Gidiyorum."
+          },
+          "work": {
+            "metin": "İşe!"
+          }
+        },
+        "swordsman": {
+          "select": {
+            "metin": "Kılıç hazır!"
+          },
+          "move": {
+            "metin": "İleri!"
+          },
+          "attack": {
+            "metin": "Saldırın!"
+          }
+        },
+        "spearman": {
+          "select": {
+            "metin": "Mızraklar kalktı!"
+          },
+          "move": {
+            "metin": "İlerliyoruz."
+          },
+          "attack": {
+            "metin": "Dayanın, vurun!"
+          }
+        },
+        "archer": {
+          "select": {
+            "metin": "Yay gerildi!"
+          },
+          "move": {
+            "metin": "Yürüyorum."
+          },
+          "attack": {
+            "metin": "Atış!"
+          }
+        },
+        "scoutCavalry": {
+          "select": {
+            "metin": "Keşifçi hazır!"
+          },
+          "move": {
+            "metin": "Ata!"
+          },
+          "attack": {
+            "metin": "Düşmanın üstüne!"
+          }
+        },
+        "knight": {
+          "select": {
+            "metin": "Kral için!"
+          },
+          "move": {
+            "metin": "Emredersiniz."
+          },
+          "attack": {
+            "metin": "Saint Denis için!"
+          }
+        },
+        "batteringRam": {
+          "select": {
+            "metin": "Koçbaşı hazır!"
+          },
+          "move": {
+            "metin": "İtin!"
+          },
+          "attack": {
+            "metin": "Kapıyı kırın!"
+          }
+        },
+        "catapult": {
+          "select": {
+            "metin": "Mancınık dolu!"
+          },
+          "move": {
+            "metin": "Çekin onu!"
+          },
+          "attack": {
+            "metin": "Salın!"
+          }
+        },
+        "armoredKnight": {
+          "select": {
+            "metin": "Zırhlı şövalye emrinizde!"
+          },
+          "move": {
+            "metin": "İleri, adım adım!"
+          },
+          "attack": {
+            "metin": "Hücum!"
+          }
+        }
+      },
+      "ton": "Zarif ama coşkulu; \"senyörüm\" der."
+    },
+    "mongols": {
+      "language": "Türkçe",
+      "units": {
+        "villager": {
+          "select": {
+            "metin": "Buradayım!"
+          },
+          "move": {
+            "metin": "Gidiyorum!"
+          },
+          "work": {
+            "metin": "İşe koyuldum!"
+          }
+        },
+        "swordsman": {
+          "select": {
+            "metin": "Kılıç hazır!"
+          },
+          "move": {
+            "metin": "İleri!"
+          },
+          "attack": {
+            "metin": "Vur!"
+          }
+        },
+        "spearman": {
+          "select": {
+            "metin": "Mızrak hazır!"
+          },
+          "move": {
+            "metin": "Yola çıktık!"
+          },
+          "attack": {
+            "metin": "Sapla!"
+          }
+        },
+        "archer": {
+          "select": {
+            "metin": "Yay hazır!"
+          },
+          "move": {
+            "metin": "Yola koyulduk!"
+          },
+          "attack": {
+            "metin": "Ok at!"
+          }
+        },
+        "scoutCavalry": {
+          "select": {
+            "metin": "Atlı geldi!"
+          },
+          "move": {
+            "metin": "Deh, deh!"
+          },
+          "attack": {
+            "metin": "Saldır!"
+          }
+        },
+        "knight": {
+          "select": {
+            "metin": "Bahadır hazır!"
+          },
+          "move": {
+            "metin": "Ferman üzere!"
+          },
+          "attack": {
+            "metin": "Hürree!"
+          }
+        },
+        "batteringRam": {
+          "select": {
+            "metin": "Koçbaşı hazır!"
+          },
+          "move": {
+            "metin": "İt!"
+          },
+          "attack": {
+            "metin": "Kapıyı kır!"
+          }
+        },
+        "catapult": {
+          "select": {
+            "metin": "Taş atar hazır!"
+          },
+          "move": {
+            "metin": "Çekelim!"
+          },
+          "attack": {
+            "metin": "At!"
+          }
+        },
+        "steppeArcher": {
+          "select": {
+            "metin": "Bozkır okçusu burada!"
+          },
+          "move": {
+            "metin": "Rüzgâr gibi!"
+          },
+          "attack": {
+            "metin": "At, at!"
+          }
+        }
+      },
+      "ton": "Kısa, sert, bozkır narası gibi."
+    },
+    "chinese": {
+      "language": "Türkçe",
+      "units": {
+        "villager": {
+          "select": {
+            "metin": "Buyurun, efendim?"
+          },
+          "move": {
+            "metin": "Hemen gidiyorum."
+          },
+          "work": {
+            "metin": "İşe başla!"
+          }
+        },
+        "swordsman": {
+          "select": {
+            "metin": "Kılıç kınından çıktı!"
+          },
+          "move": {
+            "metin": "İleri!"
+          },
+          "attack": {
+            "metin": "Öldürün!"
+          }
+        },
+        "spearman": {
+          "select": {
+            "metin": "Mızraklar saf tuttu!"
+          },
+          "move": {
+            "metin": "Yola çık!"
+          },
+          "attack": {
+            "metin": "Sapla!"
+          }
+        },
+        "archer": {
+          "select": {
+            "metin": "Yay kuruldu!"
+          },
+          "move": {
+            "metin": "Yürü!"
+          },
+          "attack": {
+            "metin": "Ok bırak!"
+          }
+        },
+        "scoutCavalry": {
+          "select": {
+            "metin": "Keşifçi burada!"
+          },
+          "move": {
+            "metin": "Deh!"
+          },
+          "attack": {
+            "metin": "Hücum!"
+          }
+        },
+        "knight": {
+          "select": {
+            "metin": "Süvari emir bekliyor!"
+          },
+          "move": {
+            "metin": "Emredersiniz!"
+          },
+          "attack": {
+            "metin": "Hücum!"
+          }
+        },
+        "batteringRam": {
+          "select": {
+            "metin": "Koçbaşı yerinde!"
+          },
+          "move": {
+            "metin": "İt!"
+          },
+          "attack": {
+            "metin": "Kale kapısını kır!"
+          }
+        },
+        "catapult": {
+          "select": {
+            "metin": "Mancınık hazır!"
+          },
+          "move": {
+            "metin": "Çekin!"
+          },
+          "attack": {
+            "metin": "Bırak!"
+          }
+        },
+        "repeatingCrossbowman": {
+          "select": {
+            "metin": "Seri tatar yaycı burada!"
+          },
+          "move": {
+            "metin": "Takip et!"
+          },
+          "attack": {
+            "metin": "Toplu atış!"
+          }
+        }
+      },
+      "ton": "Disiplinli, kısa ve keskin komutlar."
+    },
+    "romans": {
+      "language": "Türkçe",
+      "units": {
+        "villager": {
+          "select": {
+            "metin": "Emret, efendim?"
+          },
+          "move": {
+            "metin": "Hemen gidiyorum!"
+          },
+          "work": {
+            "metin": "İşe!"
+          }
+        },
+        "swordsman": {
+          "select": {
+            "metin": "Kılıç hazır!"
+          },
+          "move": {
+            "metin": "İlerliyoruz!"
+          },
+          "attack": {
+            "metin": "Vur!"
+          }
+        },
+        "spearman": {
+          "select": {
+            "metin": "Mızraklar hazır!"
+          },
+          "move": {
+            "metin": "Kol, ilerle!"
+          },
+          "attack": {
+            "metin": "Sapla!"
+          }
+        },
+        "archer": {
+          "select": {
+            "metin": "Yay gerildi!"
+          },
+          "move": {
+            "metin": "Gidiyoruz!"
+          },
+          "attack": {
+            "metin": "Okları atın!"
+          }
+        },
+        "scoutCavalry": {
+          "select": {
+            "metin": "Atlı burada!"
+          },
+          "move": {
+            "metin": "Dörtnala!"
+          },
+          "attack": {
+            "metin": "Saldırın!"
+          }
+        },
+        "knight": {
+          "select": {
+            "metin": "Atlı hazır, komutanım!"
+          },
+          "move": {
+            "metin": "Emrettiğin gibi!"
+          },
+          "attack": {
+            "metin": "Hücum edin!"
+          }
+        },
+        "batteringRam": {
+          "select": {
+            "metin": "Koçbaşı hazır!"
+          },
+          "move": {
+            "metin": "İtin!"
+          },
+          "attack": {
+            "metin": "Kapıyı kırın!"
+          }
+        },
+        "catapult": {
+          "select": {
+            "metin": "Mancınık hazır!"
+          },
+          "move": {
+            "metin": "Çekin!"
+          },
+          "attack": {
+            "metin": "Fırlatın!"
+          }
+        },
+        "legionary": {
+          "select": {
+            "metin": "Lejyon hazır!"
+          },
+          "move": {
+            "metin": "Sancağı izliyoruz!"
+          },
+          "attack": {
+            "metin": "Muzaffer Roma!"
+          }
+        }
+      },
+      "ton": "Askerî düzen; resmî ve tok."
+    }
+  }
+}

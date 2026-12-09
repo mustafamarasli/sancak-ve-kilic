@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2b1d14">
+<title>Sancak ve Kılıç — Seslendirme</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%238a2b1f'/%3E%3Cpath d='M20 50V14h4v4l18 6-18 6v20z' fill='%23f1e6d0'/%3E%3Ccircle cx='46' cy='44' r='8' fill='none' stroke='%23f1e6d0' stroke-width='4'/%3E%3C/svg%3E">
+<style>
+  :root { --kizil:#8a2b1f; --koyu:#2b1d14; --parsomen:#f6efe1; --kenar:#d9c8a8; --yesil:#2e7d32; --mavi:#1a4f8a; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--parsomen); color:var(--koyu); }
+  header { position:sticky; top:0; z-index:5; background:var(--koyu); color:#f1e6d0; padding:10px 12px calc(8px) ; padding-top:max(10px, env(safe-area-inset-top)); }
+  h1 { font-size:18px; margin:0 0 6px; }
+  .ilerleme { height:8px; background:#5a4636; border-radius:4px; overflow:hidden; }
+  .ilerleme > div { height:100%; background:#d4a017; width:0; transition:width .3s; }
+  .sayac { font-size:13px; margin-top:4px; opacity:.9; }
+  nav { display:flex; gap:6px; overflow-x:auto; padding:8px 0 2px; }
+  nav button { flex:0 0 auto; border:1px solid #7a6450; background:transparent; color:#f1e6d0; border-radius:16px; padding:6px 11px; font-size:14px; }
+  nav button.secili { background:#f1e6d0; color:var(--koyu); font-weight:600; }
+  main { padding:10px 10px 120px; max-width:720px; margin:0 auto; }
+  .ton { font-style:italic; margin:4px 2px 10px; color:#5a4636; }
+  .birim { background:#fff; border:1px solid var(--kenar); border-radius:12px; margin-bottom:12px; overflow:hidden; }
+  .birim h2 { font-size:15px; margin:0; padding:8px 12px; background:#f1e6d0; color:var(--kizil); }
+  .satir { display:flex; align-items:center; gap:8px; padding:10px 12px; border-top:1px solid #eee4d2; }
+  .satir.aktif { background:#fff6e0; }
+  .metin { flex:1; min-width:0; }
+  .olay { font-size:12px; color:#7a6450; }
+  .cumle { font-size:19px; font-weight:700; color:var(--mavi); }
+  .durum { font-size:12px; margin-top:2px; }
+  .durum.hazir { color:var(--yesil); }
+  .durum.hata { color:#c62828; }
+  .dugme { border:none; border-radius:50%; width:48px; height:48px; font-size:20px; flex:0 0 auto; }
+  .kaydet { background:var(--kizil); color:#fff; }
+  .kaydet.kayitta { background:#c62828; animation:nabiz 1s infinite; }
+  .dinle { background:#e8dcc4; color:var(--koyu); }
+  .dinle:disabled { opacity:.35; }
+  @keyframes nabiz { 50% { box-shadow:0 0 0 8px rgba(198,40,40,.25); } }
+  .alt { position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:1px solid var(--kenar); padding:10px 12px; padding-bottom:max(10px, env(safe-area-inset-bottom)); display:flex; gap:8px; align-items:center; }
+  .alt button { flex:1; padding:12px; border-radius:10px; border:none; font-size:15px; background:var(--koyu); color:#f1e6d0; }
+  .alt .bilgi { flex:2; font-size:13px; color:#5a4636; }
+  .uyari { background:#ffebee; color:#b71c1c; padding:10px; border-radius:8px; margin-bottom:10px; display:none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Sancak ve Kılıç — Seslendirme</h1>
+  <div class="ilerleme"><div id="cubuk"></div></div>
+  <div class="sayac" id="sayac">Yükleniyor…</div>
+  <nav id="sekmeler"></nav>
+</header>
+<main>
+  <div class="uyari" id="uyari"></div>
+  <p class="ton" id="ton"></p>
+  <div id="liste"></div>
+</main>
+<div class="alt">
+  <div class="bilgi" id="bilgi">● ile kaydı başlat, bitince yeniden bas. Kayıt bitince işlenmiş hâli çalar.</div>
+  <button id="siradaki">Sıradaki boş ›</button>
+</div>
+<script>
+const ADLAR = { ottomans:'Osmanlılar', english:'İngilizler', french:'Fransızlar', mongols:'Moğollar', chinese:'Çinliler', romans:'Romalılar' };
+const AZAMI_SURE = 7000;
+let veri, hazir = {}, secili = 'ottomans', zamanlayici, calar = new Audio();
+const $ = id => document.getElementById(id);
+
+function uyar(m) { const u = $('uyari'); u.textContent = m; u.style.display = m ? 'block' : 'none'; }
+function anahtar(civ, unit, ev) { return `${civ}/${unit}-${ev}`; }
+function tumSatirlar() {
+  const s = [];
+  for (const [civ, c] of Object.entries(veri.civs))
+    for (const [unit, evs] of Object.entries(c.units))
+      for (const ev of Object.keys(evs)) s.push({ civ, unit, ev });
+  return s;
+}
+
+function sayaclar() {
+  const hepsi = tumSatirlar(), biten = hepsi.filter(s => hazir[anahtar(s.civ, s.unit, s.ev)]).length;
+  $('cubuk').style.width = (100 * biten / hepsi.length) + '%';
+  $('sayac').textContent = `${biten} / ${hepsi.length} satır kaydedildi`;
+  for (const b of $('sekmeler').children) {
+    const civ = b.dataset.civ, s = hepsi.filter(x => x.civ === civ);
+    b.textContent = `${ADLAR[civ]} ${s.filter(x => hazir[anahtar(civ, x.unit, x.ev)]).length}/${s.length}`;
+  }
+}
+
+function sekmeler() {
+  $('sekmeler').innerHTML = '';
+  for (const civ of Object.keys(veri.civs)) {
+    const b = document.createElement('button');
+    b.dataset.civ = civ;
+    b.className = civ === secili ? 'secili' : '';
+    b.onclick = () => { if (kayit) return; secili = civ; sekmeler(); ciz(); scrollTo(0, 0); };
+    $('sekmeler').append(b);
+  }
+  sayaclar();
+}
+
+function ciz() {
+  const c = veri.civs[secili];
+  $('ton').textContent = 'Üslup: ' + c.ton;
+  const liste = $('liste');
+  liste.innerHTML = '';
+  for (const [unit, evs] of Object.entries(c.units)) {
+    const kart = document.createElement('section');
+    kart.className = 'birim';
+    kart.innerHTML = `<h2>${veri.units[unit]}</h2>`;
+    for (const [ev, satir] of Object.entries(evs)) {
+      const k = anahtar(secili, unit, ev);
+      const d = document.createElement('div');
+      d.className = 'satir';
+      d.id = 's-' + k.replace('/', '-');
+      d.innerHTML = `<div class="metin"><div class="olay">${veri.events[ev]}</div><div class="cumle"></div>
+        <div class="durum"></div></div>
+        <button class="dugme dinle" title="Dinle">▶</button><button class="dugme kaydet" title="Kaydet">●</button>`;
+      d.querySelector('.cumle').textContent = satir.metin;
+      d.querySelector('.dinle').onclick = () => dinle(k);
+      d.querySelector('.kaydet').onclick = () => kaydeticiDugme(k, d);
+      kart.append(d);
+    }
+    liste.append(kart);
+    for (const ev of Object.keys(evs)) durumYaz(anahtar(secili, unit, ev));
+  }
+}
+
+function durumYaz(k, mesaj, hata) {
+  const d = document.getElementById('s-' + k.replace('/', '-'));
+  if (!d) return;
+  const el = d.querySelector('.durum');
+  el.className = 'durum' + (hata ? ' hata' : hazir[k] ? ' hazir' : '');
+  el.textContent = mesaj ?? (hazir[k] ? '✓ Kaydedildi' : 'Bekliyor');
+  d.querySelector('.dinle').disabled = !hazir[k];
+}
+
+function dinle(k) {
+  calar.pause();
+  calar = new Audio(`ses/${k}.mp3?v=${hazir[k] || 0}`);
+  calar.play().catch(() => uyar('Ses çalınamadı. Telefonun sessiz modda olmasın.'));
+}
+
+/** Kayıt: mikrofon -> Web Audio -> 16 bit mono WAV (iPhone Safari'de MediaRecorder sessiz kayıt verebiliyor). */
+let kayit = null;
+
+function wav(parcalar, oran) {
+  const n = parcalar.reduce((t, p) => t + p.length, 0), buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+  const yaz = (o, m) => { for (let i = 0; i < m.length; i++) v.setUint8(o + i, m.charCodeAt(i)); };
+  yaz(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); yaz(8, 'WAVE'); yaz(12, 'fmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, oran, true);
+  v.setUint32(28, oran * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); yaz(36, 'data'); v.setUint32(40, n * 2, true);
+  let o = 44;
+  for (const p of parcalar) for (const x of p) { const y = Math.max(-1, Math.min(1, x)); v.setInt16(o, y < 0 ? y * 0x8000 : y * 0x7fff, true); o += 2; }
+  return new Blob([buf], { type: 'audio/wav' });
+}
+
+async function kaydeticiDugme(k, d) {
+  if (kayit) { if (kayit.k === k) bitir(); return; }
+  uyar('');
+  if (!navigator.mediaDevices?.getUserMedia)
+    return uyar('Bu tarayıcı mikrofona erişemiyor. Bağlantıyı Telegram içinde değil, Safari\'de aç (sağ alttaki pusula / "Safari\'de Aç").');
+  calar.pause();
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  const ctx = new Ctx();            // dokunuş anında oluştur: iOS ses bağlamını ancak böyle açar
+  ctx.resume();
+  let akis;
+  try {
+    akis = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (e) {
+    ctx.close();
+    return uyar(e && e.name === 'NotAllowedError'
+      ? 'Mikrofon izni verilmedi. iPhone: Ayarlar › Safari › Mikrofon › "Sor" ya da "İzin Ver" seç, sonra sayfayı yenile.'
+      : 'Mikrofon açılamadı (' + (e && e.name || e) + '). Başka bir uygulama mikrofonu kullanıyorsa kapat ve yeniden dene.');
+  }
+  await ctx.resume();
+  const kaynak = ctx.createMediaStreamSource(akis), isleyici = ctx.createScriptProcessor(4096, 1, 1);
+  const dugme = d.querySelector('.kaydet'), durumEl = d.querySelector('.durum');
+  kayit = { k, d, ctx, akis, kaynak, isleyici, parcalar: [], tepe: 0, dugme };
+  isleyici.onaudioprocess = e => {
+    if (!kayit) return;
+    const veri = e.inputBuffer.getChannelData(0);
+    kayit.parcalar.push(new Float32Array(veri));
+    let anlik = 0;
+    for (let i = 0; i < veri.length; i += 8) anlik = Math.max(anlik, Math.abs(veri[i]));
+    kayit.tepe = Math.max(kayit.tepe, anlik);
+    const cubuk = Math.min(12, Math.round(Math.sqrt(anlik) * 14));
+    durumEl.textContent = 'Kayıtta ' + '▮'.repeat(cubuk) + '▯'.repeat(12 - cubuk) + '  bitince ■';
+  };
+  kaynak.connect(isleyici); isleyici.connect(ctx.destination);
+  dugme.classList.add('kayitta'); dugme.textContent = '■';
+  d.classList.add('aktif');
+  durumEl.className = 'durum'; durumEl.textContent = 'Kayıtta…  bitince ■';
+  zamanlayici = setTimeout(() => kayit && kayit.k === k && bitir(), AZAMI_SURE);
+}
+
+async function bitir() {
+  const r = kayit; kayit = null;
+  clearTimeout(zamanlayici);
+  r.kaynak.disconnect(); r.isleyici.disconnect();
+  r.akis.getTracks().forEach(t => t.stop());
+  const oran = r.ctx.sampleRate;
+  r.ctx.close();
+  r.dugme.classList.remove('kayitta'); r.dugme.textContent = '●';
+  r.d.classList.remove('aktif');
+  if (r.tepe < 0.01) {
+    durumYaz(r.k, 'Ses algılanmadı — mikrofona daha yakın konuş ya da telefonun sesini/kulaklığı kontrol et', true);
+    return;
+  }
+  await gonder(r.k, wav(r.parcalar, oran));
+}
+
+async function gonder(k, blob) {
+  const [civ, rest] = k.split('/'), [unit, ev] = rest.split('-');
+  durumYaz(k, 'İşleniyor…');
+  try {
+    const r = await fetch(`api/kayit?civ=${civ}&unit=${unit}&event=${ev}`, { method: 'POST', headers: { 'Content-Type': blob.type }, body: blob });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.hata || r.status);
+    hazir[k] = Math.floor(Date.now() / 1000);
+    durumYaz(k);
+    sayaclar();
+    dinle(k);
+  } catch (e) {
+    durumYaz(k, 'Kaydedilemedi: ' + e.message + ' — yeniden dene', true);
+  }
+}
+
+function siradaki() {
+  const bos = tumSatirlar().find(s => !hazir[anahtar(s.civ, s.unit, s.ev)]);
+  if (!bos) return uyar('Tüm satırlar kaydedildi. Eline sağlık!');
+  if (bos.civ !== secili) { secili = bos.civ; sekmeler(); ciz(); }
+  const d = document.getElementById('s-' + anahtar(bos.civ, bos.unit, bos.ev).replace('/', '-'));
+  d.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  d.classList.add('aktif'); setTimeout(() => d.classList.remove('aktif'), 1500);
+}
+
+(async () => {
+  try {
+    [veri, hazir] = await Promise.all([fetch('api/satirlar').then(r => r.json()), fetch('api/durum').then(r => r.json())]);
+  } catch {
+    return uyar('Sunucuya ulaşılamadı. Sayfayı yenile.');
+  }
+  $('siradaki').onclick = siradaki;
+  sekmeler(); ciz();
+})();
+</script>
+</body>
+</html>

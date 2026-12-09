@@ -1,4 +1,5 @@
 import type { CivilizationId } from '../data/civs';
+import type { UnitId } from '../data/units';
 import { defaultAudio, type AudioSettings } from '../save/store';
 
 /** Medeniyet başına müzik dizisi (yarım ton, kök D3) ve tempo. Özgün, kodla sentezlenir. */
@@ -11,15 +12,20 @@ const themes: Record<CivilizationId, { notes: readonly number[]; beat: number; w
   romans: { notes: [0, 2, 3, 5, 7, 8, 10, 7, 5, 3, 2, 0], beat: 0.48, wave: 'square' },
 };
 
-/** Piper TTS ile üretilen birim cevapları olan medeniyetler (`tools/voices.sh`). Moğol ve Roma kelimesiz nara. */
-export const voiced: readonly CivilizationId[] = ['ottomans', 'english', 'french', 'chinese'];
-export const VOICE_LINES = 3;
+/** Birim cevabının olayı: seçilince, yürü, saldır, çalış (topla / inşa / onar). */
+export type VoiceEvent = 'select' | 'move' | 'attack' | 'work';
+
+/** Seslendirme dosyası adı: işçinin saldır satırı yok (çalış), askerin çalış satırı yok (yürü). */
+export function voiceFile(civilization: CivilizationId, unit: UnitId, event: VoiceEvent): string {
+  const resolved = unit === 'villager' ? (event === 'attack' ? 'work' : event) : event === 'work' ? 'move' : event;
+  return `${civilization}/${unit}-${resolved}`;
+}
 
 export type Effect = 'command' | 'select' | 'trained' | 'built' | 'hit' | 'ageUp' | 'victory' | 'defeat';
 
 /**
  * Ses: müzik, efekt ve birim cevabı. Web Audio ile sentezlenir; dosya gerekmez.
- * Birim cevabı dosyası (`audio/voices/<medeniyet>/<n>.mp3`) yoksa sentez nara çalınır.
+ * Birim cevabı dosyası (`audio/voices/<medeniyet>/<birim>-<olay>.mp3`, `tools/ses-kayit`) yoksa sentez nara çalınır.
  * iOS için ilk dokunuşta `unlock` çağrılmalı.
  */
 export class Sound {
@@ -79,12 +85,12 @@ export class Sound {
   }
 
   /** Birim cevabı: kayıtlı ses dosyası, yoksa medeniyete göre sentez nara. */
-  respond(civilization: CivilizationId, line: number): void {
+  respond(civilization: CivilizationId, unit: UnitId, event: VoiceEvent): void {
     this.played.voice = (this.played.voice ?? 0) + 1;
     const volume = this.settings.voice / 100;
     if (volume <= 0) return;
-    const file = `${civilization}/${line % VOICE_LINES}`;
-    if (!voiced.includes(civilization) || this.missing.has(file) || typeof Audio === 'undefined') return this.shout(civilization, volume);
+    const file = voiceFile(civilization, unit, event);
+    if (this.missing.has(file) || typeof Audio === 'undefined') return this.shout(civilization, volume);
     this.voice ??= new Audio();
     this.voice.pause();
     this.voice.src = `${import.meta.env.BASE_URL}audio/voices/${file}.mp3`;

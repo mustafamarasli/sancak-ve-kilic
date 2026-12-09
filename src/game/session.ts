@@ -14,7 +14,7 @@ import { createGame, step } from '../sim/world';
 import type { Lockstep } from '../net/lockstep';
 import { TICKS_PER_TURN } from '../net/protocol';
 import { SoundEvents } from '../audio/events';
-import { sound } from '../audio/sound';
+import { sound, type VoiceEvent } from '../audio/sound';
 
 const MAX_STEPS_PER_FRAME = 5;
 const TURN_MS = TICK_MS * TICKS_PER_TURN;
@@ -51,7 +51,6 @@ export class GameSession {
   /** Çevrimiçi maçta diğer oyuncuların turu bekleniyor. */
   waiting = false;
   private readonly sounds: SoundEvents;
-  private voiceLine = 0;
 
   /**
    * `net` verilirse çevrimiçi maç: durum lockstep çekirdeğinindir, komutlar sunucuya gider,
@@ -76,7 +75,7 @@ export class GameSession {
     else this.pending.push(command);
     if (command.player !== this.owner) return;
     sound.effect('command');
-    if ('units' in command) this.respond();
+    if ('units' in command && command.type !== 'delete') this.respond(command.units[0], voiceEvent(command.type));
   }
 
   advance(): void {
@@ -119,8 +118,10 @@ export class GameSession {
     for (const effect of this.sounds.observe(this.state)) sound.effect(effect);
   }
 
-  private respond(): void {
-    sound.respond(this.state.players[this.owner].civilization, this.voiceLine++);
+  private respond(id: number | undefined, event: VoiceEvent): void {
+    const unit = this.state.entities.find(entity => entity.id === id);
+    if (unit?.kind !== 'unit' || unit.owner !== this.owner) return;
+    sound.respond(this.state.players[this.owner].civilization, unit.type, event);
   }
 
   /** Tur başına 100 ms; tur gelmediyse beklenir, birikmişse yetişmek için fazladan uygulanır. */
@@ -173,7 +174,7 @@ export class GameSession {
       for (const id of intent.ids) this.selected.add(id);
       if (intent.ids.length) {
         sound.effect('select');
-        if (this.state.entities.some(entity => entity.id === intent.ids[0] && entity.kind === 'unit' && entity.owner === this.owner)) this.respond();
+        this.respond(intent.ids[0], 'select');
       }
       return;
     }
@@ -254,3 +255,11 @@ export const defaultSkirmish: GameConfig = {
   seed: 1453, mapType: 'plains', mapSize: 'small',
   players: [{ civilization: 'ottomans', team: 0 }, { civilization: 'english', team: 1, ai: 'normal' }],
 };
+
+/** Komut türünden birim cevabı olayı. */
+function voiceEvent(type: Command['type']): VoiceEvent {
+  if (type === 'move' || type === 'patrol') return 'move';
+  if (type === 'attack') return 'attack';
+  if (type === 'gather' || type === 'build' || type === 'repair') return 'work';
+  return 'select';
+}
