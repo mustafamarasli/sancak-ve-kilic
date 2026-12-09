@@ -40,3 +40,4 @@
 | D-036 | 2026-12-08 | Birim/bina/medeniyet sayıları FUNCTIONAL_REQUIREMENTS tablosundaki gibi (özgün denge) | Anketlerde belirtilmedi | Onerilen (v1.0.0) |
 | D-037 | 2026-12-08 | Modeller önce kodla üretilen low-poly; CC0 GLB Faz 4'te eklenir | Ağ/indirme bağımlılığı olmadan oynanabilir MVP | Onerilen (v1.0.0) |
 | D-038 | 2026-12-08 | Kod sunucuda `/home/ai/projeler/Sancak ve Kılıç` kökünde, yerel git; push yok (D-032) | Çalışma ortamı | Onerilen (v1.0.0) |
+| D-039 | 2026-12-09 | fake-indexeddb eklenmedi; AC-11 hash Vitest'te serialize ile, IndexedDB Playwright'ta gerçek tarayıcıda doğrulanır | Yeni bağımlılık ve onay gerektirmeden aynı kapsam | Onerilen (Claude) |

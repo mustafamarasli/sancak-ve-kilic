@@ -37,8 +37,8 @@ export class GameSession {
   private readonly resize = () => this.renderer.engine.resize();
   mode: InputMode = { kind: 'normal' };
 
-  constructor(canvas: HTMLCanvasElement, config: GameConfig, readonly owner = 0) {
-    this.state = createGame(config);
+  constructor(canvas: HTMLCanvasElement, source: GameConfig | GameState, readonly owner = 0) {
+    this.state = 'tick' in source ? source : createGame(source);
     this.controllers = aiControllers(this.state);
     this.renderer = new MatchRenderer(canvas);
     this.renderer.load(this.state, owner);

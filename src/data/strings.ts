@@ -27,6 +27,10 @@ export const strings = {
     stop: 'Dur', patrol: 'Devriye', remove: 'Sil', ageUp: 'Çağ atla', next: 'Diğer', confirm: 'Onayla', cancel: 'İptal',
     chooseTile: 'Yer seçmek için haritaya dokunun', choosePatrol: 'Devriye noktasına dokunun',
   },
+  saves: {
+    title: 'Kayıtlı Oyunlar', save: 'Kaydet', slot: 'Yuva', auto: 'Otomatik', empty: 'Boş', saved: 'Kaydedildi',
+    failed: 'Kayıt yazılamadı', loadFailed: 'Kayıt açılamadı', none: 'Kayıt yok',
+  },
   pause: {
     title: 'Menü', resume: 'Oyuna dön', quit: 'Ana menüye dön', confirmQuit: 'Oyun kaydedilmeden kapanacak. Emin misiniz?',
   },

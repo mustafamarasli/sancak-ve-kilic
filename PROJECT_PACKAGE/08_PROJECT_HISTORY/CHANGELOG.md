@@ -36,3 +36,4 @@
 - T-112 render ve oyun döngüsü; modeller tek ağa birleştirildi (200 birim 37 kare/sn yazılım GPU)
 - T-113 dokunmatik giriş, Kutu seçimi ve kamera jestleri (AC-12)
 - T-114 arayüz: ana menü, kurulum, HUD, komut paneli, mini harita, bitiş ekranı (AC-13, AC-15)
+- T-115 kaydet/yükle: 5 yuva + otomatik kayıt, Devam Et (AC-11)

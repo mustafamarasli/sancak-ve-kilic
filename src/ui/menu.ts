@@ -5,6 +5,7 @@ import { button, el, select } from './dom';
 
 export interface MenuHandlers {
   skirmish(): void;
+  saves(): void;
   resume?: () => void;
 }
 
@@ -13,7 +14,7 @@ export function mainMenu(root: HTMLElement, handlers: MenuHandlers): void {
   const items = [
     ...(handlers.resume ? [button(strings.menu.continue, handlers.resume)] : []),
     button(strings.menu.skirmish, handlers.skirmish),
-    soon(strings.menu.campaign), soon(strings.menu.online), soon(strings.menu.saves), soon(strings.menu.settings),
+    soon(strings.menu.campaign), soon(strings.menu.online), button(strings.menu.saves, handlers.saves), soon(strings.menu.settings),
   ];
   root.replaceChildren(el('main', { class: 'perde', 'aria-label': strings.gameTitle },
     el('section', { class: 'parsomen menu' }, el('h1', {}, strings.gameTitle), el('nav', {}, ...items))));

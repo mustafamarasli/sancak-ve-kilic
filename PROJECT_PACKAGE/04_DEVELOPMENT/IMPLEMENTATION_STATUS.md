@@ -8,4 +8,5 @@
 | T-112 | tamamlandı | 2026-12-09 | Oyun döngüsü + Babylon render; birleşik modeller; 200 birimde 37 kare/sn (yazılım GPU). [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-112.md) |
 | T-113 | tamamlandı | 2026-12-09 | Dokunuş → seç/yürüt/saldır/topla/onar, Kutu seçimi, kamera jestleri; AC-12 Playwright (Chromium mobil). [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-113.md) |
 | T-114 | tamamlandı | 2026-12-09 | Ana menü, serbest savaş kurulumu, HUD, 3×3 komut paneli, mini harita, yerleştirme, bitiş ekranı; AC-13, AC-15. [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-114.md) |
-| T-115 ve sonrası | başlamadı | 2026-12-09 | Codex kayıt (`src/save/store.ts`), kampanya ve ses taslakları commit dışı; sırada T-115 kaydet/yükle. |
+| T-115 | tamamlandı | 2026-12-09 | IndexedDB kayıt, 5 yuva + otomatik, Devam Et, Kayıtlı Oyunlar; AC-11. [Kanıt](../05_CLAUDE_INSTRUCTIONS/TASKS/T-115.md) |
+| T-116 ve sonrası | başlamadı | 2026-12-09 | Sırada T-116 Faz 1 kapanış (AC-21 ölçümü). Codex kampanya ve ses taslakları commit dışı. |

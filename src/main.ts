@@ -1,11 +1,14 @@
 import { strings } from './data/strings';
 import { defaultSkirmish, GameSession, type SessionStats } from './game/session';
 import { attachPointer } from './input/pointer';
-import type { GameConfig } from './sim/types';
+import { listSaves, loadGame, saveGame, type SaveSlot } from './save/store';
+import { TICKS_PER_SECOND } from './sim/fixed';
+import type { GameConfig, GameState } from './sim/types';
 import type { Point } from './sim/fixed';
 import { el } from './ui/dom';
 import { Hud } from './ui/hud';
 import { mainMenu, skirmishSetup } from './ui/menu';
+import { savesScreen } from './ui/saves';
 import './ui/styles.css';
 
 interface DebugHooks {
@@ -36,24 +39,56 @@ document.body.append(screens, el('div', { class: 'dikey', role: 'alert' }, strin
 let session: GameSession | undefined;
 let teardown: (() => void) | undefined;
 
+const AUTOSAVE_MS = 60_000;
+const savedList = () => listSaves().catch(() => []);
+
+function label(state: GameState): string {
+  const seconds = Math.floor(state.tick / TICKS_PER_SECOND);
+  return `${strings.mapTypes[state.config.mapType]} · ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
+function open(slot: SaveSlot): void {
+  loadGame(slot).then(save => {
+    if (save) start(save.state);
+    else window.alert(strings.saves.loadFailed);
+  }, () => window.alert(strings.saves.loadFailed));
+}
+
 function showMenu(): void {
   teardown?.();
   teardown = undefined;
   session = undefined;
   canvas!.hidden = true;
-  mainMenu(screens, { skirmish: () => skirmishSetup(screens, start, showMenu) });
+  void savedList().then(saves => {
+    if (session) return;
+    mainMenu(screens, {
+      skirmish: () => skirmishSetup(screens, start, showMenu),
+      saves: () => void savedList().then(list => savesScreen(screens, list, open, showMenu)),
+      ...(saves.some(save => save.slot === 'oto') ? { resume: () => open('oto') } : {}),
+    });
+  });
 }
 
-function start(config: GameConfig, armies = 0): void {
+function start(source: GameConfig | GameState, armies = 0): void {
   teardown?.();
   screens.replaceChildren();
   canvas!.hidden = false;
-  const current = session = new GameSession(canvas!, config);
+  const current = session = new GameSession(canvas!, source);
   if (armies > 0) {
     current.spawnArmies(Math.min(armies, 400));
     current.renderer.center({ x: current.state.map.width * 500, y: current.state.map.width * 500 });
   }
-  const hud = new Hud(current, { quit: showMenu });
+  const save = (slot: SaveSlot) => saveGame(slot, label(current.state), current.state);
+  const autosave = () => {
+    if (current.state.winner === null) void save('oto').catch(() => undefined);
+  };
+  const hidden = () => {
+    if (document.visibilityState === 'hidden') autosave();
+  };
+  const timer = window.setInterval(autosave, AUTOSAVE_MS);
+  document.addEventListener('visibilitychange', hidden);
+  window.addEventListener('pagehide', autosave);
+  const hud = new Hud(current, { quit: showMenu, save, saves: savedList });
   const detach = attachPointer(current.renderer, {
     tap: point => {
       current.tap(point);
@@ -71,6 +106,9 @@ function start(config: GameConfig, armies = 0): void {
   hud.mount(screens);
   current.start();
   teardown = () => {
+    window.clearInterval(timer);
+    document.removeEventListener('visibilitychange', hidden);
+    window.removeEventListener('pagehide', autosave);
     detach();
     hud.dispose();
     current.dispose();

@@ -8,6 +8,8 @@ import { resourceKeys, unitStats } from '../sim/stats';
 import type { BuildingEntity, Stock, UnitEntity } from '../sim/types';
 import { button, el } from './dom';
 import { panelActions, type PanelAction } from './panel';
+import type { SaveSlot } from '../save/store';
+import { saveSlots, type SaveSummary } from './saves';
 
 const MINIMAP_SIZE = 130;
 
@@ -23,6 +25,8 @@ function clock(ticks: number): string {
 
 export interface HudHandlers {
   quit(): void;
+  save(slot: SaveSlot): Promise<void>;
+  saves(): Promise<SaveSummary[]>;
 }
 
 /** Oyun içi arayüz: üst şerit, hızlı düğmeler, mini harita, seçim kartı, komut paneli, menü ve bitiş ekranı. */
@@ -222,13 +226,26 @@ export class Hud {
 
   private showPause(): void {
     this.overlay.hidden = false;
-    this.overlay.replaceChildren(el('section', { class: 'parsomen menu', role: 'dialog', 'aria-label': strings.pause.title },
+    const status = el('p', { role: 'status' });
+    const slotsArea = el('div', {});
+    const menu = el('section', { class: 'parsomen menu', role: 'dialog', 'aria-label': strings.pause.title },
       el('h1', {}, strings.pause.title),
       el('nav', {},
         button(strings.pause.resume, () => { this.overlay.hidden = true; }),
+        button(strings.saves.save, () => void this.handlers.saves().then(saves => {
+          slotsArea.replaceChildren(saveSlots(saves, slot => {
+            this.handlers.save(slot).then(() => {
+              status.textContent = strings.saves.saved;
+              slotsArea.replaceChildren();
+            }, () => { status.textContent = strings.saves.failed; });
+          }));
+        })),
+        slotsArea,
         button(strings.pause.quit, () => {
           if (window.confirm(strings.pause.confirmQuit)) this.handlers.quit();
-        }))));
+        })),
+      status);
+    this.overlay.replaceChildren(menu);
   }
 
   private showEnd(): void {
