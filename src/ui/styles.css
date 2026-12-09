@@ -10,3 +10,40 @@ body {
   width: 100%;
   height: 100%;
 }
+
+body {
+  overflow: hidden;
+  touch-action: none;
+  background: #121610;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+#game {
+  touch-action: none;
+}
+
+#kutu {
+  position: fixed;
+  left: max(12px, env(safe-area-inset-left));
+  top: 40%;
+  min-width: 52px;
+  min-height: 44px;
+  border: 2px solid #6b4a24;
+  border-radius: 8px;
+  background: #e9d8b0;
+  color: #3a2810;
+  font: inherit;
+  font-size: 15px;
+}
+
+#kutu[aria-pressed='true'] {
+  background: #c9a45c;
+  color: #1f150a;
+}
+
+#secim-kutusu {
+  position: fixed;
+  border: 2px solid #eed190;
+  background: rgb(238 209 144 / 18%);
+  pointer-events: none;
+}

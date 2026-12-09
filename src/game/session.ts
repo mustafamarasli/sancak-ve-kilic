@@ -1,7 +1,8 @@
 import { aiControllers, type AiController } from '../ai/controller';
+import { boxIntent, tapIntent } from '../input/touch';
 import { MatchRenderer } from '../render/match';
 import { addUnit } from '../sim/entities';
-import { TICK_MS, tileCenter } from '../sim/fixed';
+import { TICK_MS, tileCenter, type Point } from '../sim/fixed';
 import type { Command, GameConfig, GameState } from '../sim/types';
 import { updateVision } from '../sim/vision';
 import { createGame, step } from '../sim/world';
@@ -62,6 +63,32 @@ export class GameSession {
   start(): void {
     this.renderer.engine.runRenderLoop(() => this.frame(performance.now()));
     window.addEventListener('resize', () => this.renderer.engine.resize());
+  }
+
+  /** Ekran noktasına dokunuş: seçim ya da komut. */
+  tap(screen: Point): void {
+    const intent = tapIntent(this.state, this.owner, this.selected, this.renderer.pick(screen.x, screen.y));
+    if (!intent) return;
+    if (intent.kind === 'select') {
+      this.selected.clear();
+      for (const id of intent.ids) this.selected.add(id);
+      return;
+    }
+    this.queue(intent.command);
+    this.renderer.signal(intent.at);
+  }
+
+  box(from: Point, to: Point): void {
+    const left = Math.min(from.x, to.x);
+    const right = Math.max(from.x, to.x);
+    const top = Math.min(from.y, to.y);
+    const bottom = Math.max(from.y, to.y);
+    const ids = boxIntent(this.state, this.owner, at => {
+      const screen = this.renderer.project(at);
+      return screen.x >= left && screen.x <= right && screen.y >= top && screen.y <= bottom;
+    });
+    this.selected.clear();
+    for (const id of ids) this.selected.add(id);
   }
 
   stats(): SessionStats {

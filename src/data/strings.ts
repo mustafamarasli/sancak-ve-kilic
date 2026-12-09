@@ -2,6 +2,8 @@ export const strings = {
   gameTitle: 'Sancak ve Kılıç',
   gameCanvas: 'Oyun sahnesi',
   canvasMissing: 'Oyun sahnesi yüklenemedi.',
+  boxSelect: 'Kutu',
+  boxSelectLabel: 'Kutu seçimi',
 } as const;
 
 export const dataStrings = {
