@@ -15,8 +15,13 @@ export default defineConfig({
     name: 'chromium-mobil',
     use: { ...devices['Pixel 7 landscape'], browserName: 'chromium' },
   }],
-  webServer: {
+  webServer: [{
     command: 'npm run dev -- --host 127.0.0.1 --port 5173 --strictPort',
     url: baseURL,
-  },
+  }, {
+    // AC-19: derlenmiş sürüm (service worker yalnız yayın derlemesinde).
+    command: 'npm run build && npx vite preview --host 127.0.0.1 --port 4173 --strictPort',
+    url: 'http://127.0.0.1:4173',
+    timeout: 120_000,
+  }],
 });

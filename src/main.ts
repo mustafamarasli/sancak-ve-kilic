@@ -7,6 +7,7 @@ import { attachPointer } from './input/pointer';
 import { completedMissions, completeMission, listSaves, loadGame, readSettings, saveGame, writeSettings, type SaveSlot } from './save/store';
 import { sound } from './audio/sound';
 import { settingsScreen } from './ui/settings';
+import { registerServiceWorker } from './pwa';
 import { TICKS_PER_SECOND } from './sim/fixed';
 import type { GameConfig, GameState } from './sim/types';
 import type { Point } from './sim/fixed';
@@ -315,6 +316,8 @@ if (import.meta.env.DEV) {
 // Ses ayarları kayıttan; iOS'ta ses yalnız ilk dokunuştan sonra açılabilir.
 void readSettings().then(settings => { sound.settings = settings; }, () => undefined);
 for (const event of ['pointerdown', 'keydown'] as const) window.addEventListener(event, () => sound.unlock(), { capture: true });
+
+registerServiceWorker();
 
 const params = new URLSearchParams(location.search);
 const armies = Number(params.get('ordu') ?? 0);
