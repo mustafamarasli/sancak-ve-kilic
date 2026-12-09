@@ -2,6 +2,7 @@ import { expect, test } from 'vitest';
 import { SoundEvents } from '../src/audio/events';
 import { Sound } from '../src/audio/sound';
 import { addUnit } from '../src/sim/entities';
+import type { UnitEntity } from '../src/sim/types';
 import { createGame } from '../src/sim/world';
 import { testConfig } from './fixture';
 
@@ -9,7 +10,7 @@ test('T-402: durum farkından üretim, hasar, çağ ve maç sonu sesi çıkar', 
   const state = createGame(testConfig);
   const events = new SoundEvents(0);
   expect(events.observe(state)).toEqual([]);
-  const own = state.entities.find(entity => entity.kind === 'unit' && entity.owner === 0)!;
+  const own = state.entities.find((entity): entity is UnitEntity => entity.kind === 'unit' && entity.owner === 0)!;
   addUnit(state, 0, 'villager', { x: own.x, y: own.y });
   expect(events.observe(state)).toEqual(['trained']);
   own.health -= 1;
