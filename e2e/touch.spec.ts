@@ -33,20 +33,24 @@ test('AC-12: dokunuş seçer, yürütür, saldırtır; kutu modu çoklu seçer',
   await expect.poll(async () => (await page.evaluate(() => window.sancak?.()))?.frames ?? 0).toBeGreaterThan(10);
 
   const own = await hooks(page, h => h.units(0).filter(u => u.type === 'swordsman').map(u => u.id));
-  const at = await hooks(page, (h, id) => h.screenOf(id) as Screen, own[0]);
-  await page.touchscreen.tap(at!.x, at!.y);
-  await expect.poll(() => hooks(page, h => h.selected())).toHaveLength(1);
+  await expect.poll(async () => {
+    const at = await hooks(page, (h, id) => h.screenOf(id) as Screen, own[0]);
+    await page.touchscreen.tap(at.x, at.y);
+    return (await hooks(page, h => h.selected())).length;
+  }).toBe(1);
   const picked = (await hooks(page, h => h.selected()))[0];
   expect(own.concat(await hooks(page, h => h.units(0).map(u => u.id)))).toContain(picked);
 
-  const ground = await hooks(page, h => h.screenOfTile(32, 22));
+  const ground = await hooks(page, h => h.screenOfTile(36, 27));
   await page.touchscreen.tap(ground.x, ground.y);
   await expect.poll(() => hooks(page, (h, id) => h.order(id), picked)).toBe('move');
 
   const enemy = await hooks(page, h => h.units(1).find(u => u.type === 'swordsman')!.id);
-  const target = await hooks(page, (h, id) => h.screenOf(id) as Screen, enemy);
-  await page.touchscreen.tap(target!.x, target!.y);
-  await expect.poll(() => hooks(page, (h, id) => h.order(id), picked)).toBe('attack');
+  await expect.poll(async () => {
+    const target = await hooks(page, (h, id) => h.screenOf(id) as Screen, enemy);
+    await page.touchscreen.tap(target.x, target.y);
+    return hooks(page, (h, id) => h.order(id), picked);
+  }).toBe('attack');
 
   await page.getByRole('button', { name: 'Kutu seçimi' }).tap();
   await expect(page.locator('#kutu')).toHaveAttribute('aria-pressed', 'true');

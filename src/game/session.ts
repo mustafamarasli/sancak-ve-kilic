@@ -1,8 +1,11 @@
 import { aiControllers, type AiController } from '../ai/controller';
 import { boxIntent, tapIntent } from '../input/touch';
 import { MatchRenderer } from '../render/match';
+import { buildings, type BuildingId } from '../data/buildings';
+import { canPlace } from '../sim/build';
 import { addUnit } from '../sim/entities';
-import { TICK_MS, tileCenter, type Point } from '../sim/fixed';
+import { FP, TICK_MS, tileCenter, type Point } from '../sim/fixed';
+import { buildingCost, canAfford } from '../sim/stats';
 import type { Command, GameConfig, GameState } from '../sim/types';
 import { updateVision } from '../sim/vision';
 import { createGame, step } from '../sim/world';
@@ -16,6 +19,11 @@ export interface SessionStats {
   readonly winner: number | null;
 }
 
+export type InputMode =
+  | { kind: 'normal' }
+  | { kind: 'place'; building: BuildingId; tile?: Point; valid: boolean }
+  | { kind: 'patrol' };
+
 /** Oyun döngüsü: sabit 20 tick/sn simülasyon, ara değerlemeli çizim. */
 export class GameSession {
   readonly state: GameState;
@@ -26,6 +34,8 @@ export class GameSession {
   private accumulator = 0;
   private last = -1;
   private frames = 0;
+  private readonly resize = () => this.renderer.engine.resize();
+  mode: InputMode = { kind: 'normal' };
 
   constructor(canvas: HTMLCanvasElement, config: GameConfig, readonly owner = 0) {
     this.state = createGame(config);
@@ -62,12 +72,32 @@ export class GameSession {
 
   start(): void {
     this.renderer.engine.runRenderLoop(() => this.frame(performance.now()));
-    window.addEventListener('resize', () => this.renderer.engine.resize());
+    window.addEventListener('resize', this.resize);
   }
 
   /** Ekran noktasına dokunuş: seçim ya da komut. */
   tap(screen: Point): void {
-    const intent = tapIntent(this.state, this.owner, this.selected, this.renderer.pick(screen.x, screen.y));
+    const pick = this.renderer.pick(screen.x, screen.y);
+    if (this.mode.kind === 'place') {
+      if (!pick.at) return;
+      const size = buildings[this.mode.building].sizeInTiles;
+      const tile = { x: Math.round(pick.at.x / FP - size / 2), y: Math.round(pick.at.y / FP - size / 2) };
+      const explored = (x: number, y: number) => this.state.players[this.owner].vision[y * this.state.map.width + x] > 0;
+      const valid = canPlace(this.state, this.mode.building, tile)
+        && explored(tile.x, tile.y) && explored(tile.x + size - 1, tile.y + size - 1)
+        && canAfford(this.state.players[this.owner], buildingCost(this.state.players[this.owner], this.mode.building));
+      this.mode = { ...this.mode, tile, valid };
+      this.renderer.preview(tile, size, valid);
+      return;
+    }
+    if (this.mode.kind === 'patrol') {
+      this.mode = { kind: 'normal' };
+      if (!pick.at) return;
+      this.queue({ player: this.owner, type: 'patrol', units: this.ownUnits(), at: pick.at });
+      this.renderer.signal(pick.at);
+      return;
+    }
+    const intent = tapIntent(this.state, this.owner, this.selected, pick);
     if (!intent) return;
     if (intent.kind === 'select') {
       this.selected.clear();
@@ -76,6 +106,38 @@ export class GameSession {
     }
     this.queue(intent.command);
     this.renderer.signal(intent.at);
+  }
+
+  private ownUnits(): number[] {
+    return this.state.entities.filter(entity => entity.kind === 'unit' && entity.owner === this.owner
+      && this.selected.has(entity.id)).map(entity => entity.id);
+  }
+
+  confirmPlacement(): boolean {
+    if (this.mode.kind !== 'place' || !this.mode.tile || !this.mode.valid) return false;
+    const villagers = this.state.entities.filter(entity => entity.kind === 'unit' && entity.owner === this.owner
+      && entity.type === 'villager' && this.selected.has(entity.id)).map(entity => entity.id);
+    this.queue({ player: this.owner, type: 'build', units: villagers, building: this.mode.building, tile: this.mode.tile });
+    this.cancelMode();
+    return true;
+  }
+
+  cancelMode(): void {
+    this.mode = { kind: 'normal' };
+    this.renderer.preview(undefined, 1, false);
+  }
+
+  select(ids: readonly number[], focus = false): void {
+    this.selected.clear();
+    for (const id of ids) this.selected.add(id);
+    const first = this.state.entities.find(entity => entity.id === ids[0]);
+    if (focus && first) this.renderer.center(first);
+  }
+
+  dispose(): void {
+    window.removeEventListener('resize', this.resize);
+    this.renderer.engine.stopRenderLoop();
+    this.renderer.engine.dispose();
   }
 
   box(from: Point, to: Point): void {

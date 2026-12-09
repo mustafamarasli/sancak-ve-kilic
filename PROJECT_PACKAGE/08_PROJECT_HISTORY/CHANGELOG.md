@@ -35,3 +35,4 @@
 - T-103…T-111 simülasyon çekirdeği ve AI (AC-01…AC-10, AC-14, AC-15 Vitest); AI kendini kapatma ve ekonomi dengesi hataları düzeltildi
 - T-112 render ve oyun döngüsü; modeller tek ağa birleştirildi (200 birim 37 kare/sn yazılım GPU)
 - T-113 dokunmatik giriş, Kutu seçimi ve kamera jestleri (AC-12)
+- T-114 arayüz: ana menü, kurulum, HUD, komut paneli, mini harita, bitiş ekranı (AC-13, AC-15)

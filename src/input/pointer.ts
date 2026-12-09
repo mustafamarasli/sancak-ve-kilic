@@ -9,8 +9,10 @@ interface GestureHandlers {
   selectionMode(): boolean;
 }
 
-export function attachPointer(renderer: MatchRenderer, handlers: GestureHandlers, box: HTMLElement): void {
+export function attachPointer(renderer: MatchRenderer, handlers: GestureHandlers, box: HTMLElement): () => void {
   const canvas = renderer.canvas;
+  const abort = new AbortController();
+  const { signal } = abort;
   const pointers = new Map<number, Point>();
   let origin: Point | undefined;
   let dragged = false;
@@ -42,7 +44,7 @@ export function attachPointer(renderer: MatchRenderer, handlers: GestureHandlers
       multi = true;
       box.hidden = true;
     }
-  });
+  }, { signal });
   canvas.addEventListener('pointermove', event => {
     const point = local(event);
     handlers.hover(point);
@@ -66,7 +68,7 @@ export function attachPointer(renderer: MatchRenderer, handlers: GestureHandlers
       else draw(origin, point);
     }
     pointers.set(event.pointerId, point);
-  });
+  }, { signal });
   canvas.addEventListener('pointerup', event => {
     if (!pointers.has(event.pointerId)) return;
     const point = local(event);
@@ -75,18 +77,19 @@ export function attachPointer(renderer: MatchRenderer, handlers: GestureHandlers
     if (!multi && !dragged && !panning) handlers.tap(point);
     else if (!multi && dragged && !panning && origin && handlers.selectionMode()) handlers.box(origin, point);
     if (pointers.size === 0) origin = undefined;
-  });
+  }, { signal });
   canvas.addEventListener('pointercancel', event => {
     pointers.delete(event.pointerId);
     origin = undefined;
     box.hidden = true;
-  });
+  }, { signal });
   canvas.addEventListener('contextmenu', event => {
     event.preventDefault();
     handlers.alternate(local(event));
-  });
+  }, { signal });
   canvas.addEventListener('wheel', event => {
     event.preventDefault();
     renderer.zoom(event.deltaY > 0 ? 1.13 : 0.885);
-  }, { passive: false });
+  }, { passive: false, signal });
+  return () => abort.abort();
 }

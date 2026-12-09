@@ -4,6 +4,36 @@ export const strings = {
   canvasMissing: 'Oyun sahnesi yüklenemedi.',
   boxSelect: 'Kutu',
   boxSelectLabel: 'Kutu seçimi',
+  rotate: 'Telefonu yan çevirin',
+  menu: {
+    continue: 'Devam Et', skirmish: 'Serbest Savaş', campaign: 'Kampanya', online: 'Çevrimiçi',
+    saves: 'Kayıtlı Oyunlar', settings: 'Ayarlar', soon: 'Yakında',
+  },
+  setup: {
+    title: 'Serbest Savaş', mapType: 'Harita', mapSize: 'Boy', players: 'Oyuncu sayısı', teams: 'Takımlar',
+    freeForAll: 'Herkes tek', twoTeams: 'İki takım', you: 'Sen', seat: 'Koltuk', start: 'Başlat', back: 'Geri',
+    civilization: 'Medeniyet', difficulty: 'Zorluk',
+  },
+  mapTypes: { plains: 'Ova', forest: 'Orman', river: 'Nehir', mountains: 'Dağlık', island: 'Ada' },
+  mapSizes: { small: 'Küçük', medium: 'Orta', large: 'Büyük' },
+  aiLevels: { easy: 'Kolay', normal: 'Normal', hard: 'Zor', expert: 'Uzman' },
+  resources: { food: 'Yiyecek', wood: 'Odun', stone: 'Taş', gold: 'Altın' },
+  hud: {
+    population: 'Nüfus', age: 'Çağ', menu: 'Menü', armies: 'Askerler', idleVillager: 'Boştaki köylü',
+    center: 'Merkez', minimap: 'Mini harita', commands: 'Komutlar', selection: 'Seçim',
+    attack: 'Saldırı', armor: 'Zırh', queue: 'Kuyruk',
+  },
+  commands: {
+    stop: 'Dur', patrol: 'Devriye', remove: 'Sil', ageUp: 'Çağ atla', next: 'Diğer', confirm: 'Onayla', cancel: 'İptal',
+    chooseTile: 'Yer seçmek için haritaya dokunun', choosePatrol: 'Devriye noktasına dokunun',
+  },
+  pause: {
+    title: 'Menü', resume: 'Oyuna dön', quit: 'Ana menüye dön', confirmQuit: 'Oyun kaydedilmeden kapanacak. Emin misiniz?',
+  },
+  end: {
+    victory: 'Zafer', defeat: 'Yenilgi', duration: 'Süre', produced: 'Üretilen birim', collected: 'Toplanan kaynak',
+    toMenu: 'Ana menü',
+  },
 } as const;
 
 export const dataStrings = {

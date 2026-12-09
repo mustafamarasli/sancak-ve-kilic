@@ -12,14 +12,39 @@ function collectErrors(page: Page): string[] {
 
 const stats = (page: Page) => page.evaluate(() => window.sancak?.());
 
-test('serbest savaş sahnesi çizilir ve simülasyon ilerler', async ({ page }) => {
+test('AC-13: ana menü → serbest savaş kurulumu → oyun 30 sn hatasız çalışır', async ({ page }) => {
+  test.setTimeout(90_000);
   const errors = collectErrors(page);
   await page.goto('/');
   await expect(page).toHaveTitle(strings.gameTitle);
-  const canvas = page.locator('canvas');
+  await page.getByRole('button', { name: 'Serbest Savaş' }).click();
+  await page.getByLabel('Koltuk 2 · Zorluk').selectOption('hard');
+  await page.getByLabel('Oyuncu sayısı').selectOption('3');
+  await expect(page.getByLabel('Koltuk 3 · Medeniyet')).toBeVisible();
+  await page.getByRole('button', { name: 'Başlat' }).click();
+  const canvas = page.locator('#game');
   await expect(canvas).toBeVisible();
   await expect(canvas).toHaveAccessibleName(strings.gameCanvas);
-  await expect.poll(async () => (await stats(page))?.tick ?? 0).toBeGreaterThan(40);
+  await expect(page.locator('[data-hud="food"]')).toHaveText('200');
+  await page.getByRole('button', { name: 'Merkez' }).click();
+  await expect(page.getByRole('region', { name: 'Seçim' })).toContainText('Merkez');
+  await page.getByRole('region', { name: 'Komutlar' }).getByRole('button', { name: /Köylü/ }).click();
+  await expect(page.locator('[data-hud="food"]')).toHaveText('150');
+  await page.waitForTimeout(30_000);
+  expect((await stats(page))!.tick).toBeGreaterThan(500);
+  expect(errors).toEqual([]);
+});
+
+test('AC-15: bitiş ekranı açılır ve ana menüye döner', async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto('/?hizli');
+  await expect.poll(async () => (await stats(page))?.tick ?? 0).toBeGreaterThan(20);
+  await page.evaluate(() => window.sancakTest?.finish(0));
+  const dialog = page.getByRole('dialog', { name: 'Zafer' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText('Üretilen birim');
+  await dialog.getByRole('button', { name: 'Ana menü' }).click();
+  await expect(page.getByRole('button', { name: 'Serbest Savaş' })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
