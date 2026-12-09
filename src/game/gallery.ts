@@ -6,8 +6,8 @@ import type { GameState } from '../sim/types';
 import { createGame } from '../sim/world';
 
 /** Geliştirme: tüm bina ve birim modellerini haritanın ortasında sıralar (`?modeller`). */
-export function galleryState(): GameState {
-  const state = createGame({ seed: 7, mapType: 'plains', mapSize: 'small', players: [
+export function galleryState(mapType: GameState['config']['mapType'] = 'plains'): GameState {
+  const state = createGame({ seed: 7, mapType, mapSize: 'small', players: [
     { civilization: 'ottomans', team: 0 }, { civilization: 'english', team: 1 },
   ] });
   const middle = state.map.width / 2;
@@ -15,7 +15,7 @@ export function galleryState(): GameState {
   const top = middle - 9;
   state.entities = state.entities.filter(entity => entity.kind !== 'resource'
     || Math.abs(entity.x / FP - middle) > 20 || Math.abs(entity.y / FP - middle) > 14);
-  for (let i = 0; i < state.map.terrain.length; i++) state.map.terrain[i] = 0;
+  if (mapType === 'plains') for (let i = 0; i < state.map.terrain.length; i++) state.map.terrain[i] = 0;
   let x = left;
   for (const type of Object.keys(buildings) as BuildingId[]) {
     const size = buildings[type].sizeInTiles;

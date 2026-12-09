@@ -323,9 +323,14 @@ const params = new URLSearchParams(location.search);
 const armies = Number(params.get('ordu') ?? 0);
 if (import.meta.env.DEV && params.has('modeller')) {
   void import('./game/gallery').then(({ galleryState }) => {
-    start(galleryState());
+    const mapType = params.get('harita');
+    start(galleryState(mapType && mapType in strings.mapTypes ? mapType as GameConfig['mapType'] : undefined));
     const middle = session!.state.map.width * 500;
     session!.renderer.center({ x: middle, y: middle + 1000 });
   });
-} else if (params.has('hizli') || (Number.isInteger(armies) && armies > 0)) start(defaultSkirmish, armies);
+} else if (params.has('hizli') || (Number.isInteger(armies) && armies > 0)) {
+  // Geliştirme: `?harita=river` gibi harita türüyle hızlı maç.
+  const mapType = params.get('harita');
+  start(mapType && mapType in strings.mapTypes ? { ...defaultSkirmish, mapType: mapType as GameConfig['mapType'] } : defaultSkirmish, armies);
+}
 else showMenu();

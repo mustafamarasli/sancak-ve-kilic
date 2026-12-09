@@ -57,6 +57,11 @@ export class Models {
     }));
   }
 
+  /** Yüklenmiş GLB şablonu (süs serpme için). */
+  template(file: string): Mesh | undefined {
+    return this.templates.get(file);
+  }
+
   /** Model önbelleğini boşaltır; sonraki `get` yeni yüklenen GLB'leri kullanır. */
   reset(): void {
     const shared = new Set(this.fits.values());
@@ -72,7 +77,7 @@ export class Models {
     const existing = this.models.get(name);
     if (existing) return existing;
     const files = found.parts.filter((part): part is FilePart => 'file' in part);
-    const shapes = found.parts.filter((part): part is ShapePart => 'shape' in part).map(part => part.shape);
+    const shapes = found.parts.filter((part): part is ShapePart => 'shape' in part);
     const parts: Part[] = files.map(part => ({ mesh: this.fitted(part), x: 0, y: 0, z: 0, angle: 0 }));
     if (shapes.length) parts.push({ mesh: this.shapes(name, shapes, color), x: 0, y: 0, z: 0, angle: 0 });
     // Ölçülmüş GLB'ler türler arasında paylaşılır; `reset` onları silmez.
@@ -89,10 +94,15 @@ export class Models {
     mesh.makeGeometryUnique();
     mesh.refreshBoundingInfo();
     const { minimum, maximum } = mesh.getBoundingInfo().boundingBox;
-    const extent = part.fit === 'height' ? maximum.y - minimum.y : Math.max(maximum.x - minimum.x, maximum.z - minimum.z);
-    const scale = part.size / Math.max(extent, 1e-4);
-    mesh.position.set(-(minimum.x + maximum.x) / 2 * scale, -minimum.y * scale, -(minimum.z + maximum.z) / 2 * scale);
-    mesh.scaling.setAll(scale);
+    if (part.fit === 'scale') {
+      // Kit parçası: kendi orijini korunur (modüler duvar/çatı hücreye oturur).
+      mesh.scaling.setAll(part.size);
+    } else {
+      const extent = part.fit === 'height' ? maximum.y - minimum.y : Math.max(maximum.x - minimum.x, maximum.z - minimum.z);
+      const scale = part.size / Math.max(extent, 1e-4);
+      mesh.position.set(-(minimum.x + maximum.x) / 2 * scale, -minimum.y * scale, -(minimum.z + maximum.z) / 2 * scale);
+      mesh.scaling.setAll(scale);
+    }
     mesh.bakeCurrentTransformIntoVertices();
     mesh.rotation.y = part.angle ?? 0;
     mesh.position.set(part.x ?? 0, part.y ?? 0, part.z ?? 0);
@@ -104,8 +114,8 @@ export class Models {
     return mesh;
   }
 
-  /** Takım rengi halkası ve at: tek birleşik, köşe renkli parça. */
-  private shapes(name: string, shapes: ShapePart['shape'][], color: string): Mesh {
+  /** Takım rengi halkası, bayrak, at, altın ve meyve: tek birleşik, köşe renkli parça. */
+  private shapes(name: string, shapes: ShapePart[], color: string): Mesh {
     const pieces: Mesh[] = [];
     const paint = (mesh: Mesh, hex: string, x: number, y: number, z: number) => {
       mesh.position.set(x, y, z);
@@ -118,13 +128,47 @@ export class Models {
     };
     const box = (w: number, h: number, d: number, hex: string, x: number, y: number, z: number) =>
       paint(CreateBox(name, { width: w, height: h, depth: d }, this.scene), hex, x, y, z);
-    for (const shape of shapes) {
+    /** x ekseni çevresinde eğik kutu (boyun, baş, kuyruk). */
+    const tilted = (w: number, h: number, d: number, hex: string, x: number, y: number, z: number, tilt: number) => {
+      const mesh = CreateBox(name, { width: w, height: h, depth: d }, this.scene);
+      mesh.rotation.x = tilt;
+      mesh.bakeCurrentTransformIntoVertices();
+      paint(mesh, hex, x, y, z);
+    };
+    for (const spec of shapes) {
+      const { shape } = spec;
+      const [sx, sy, sz, k] = [spec.x ?? 0, spec.y ?? 0, spec.z ?? 0, spec.size ?? 1];
       if (shape === 'disc') {
         paint(CreateCylinder(name, { diameter: 0.62, height: 0.03, tessellation: 14 }, this.scene), color, 0, 0.03, 0);
+      } else if (shape === 'flag') {
+        // Direk tepesinde takım renkli flama (bina üstü).
+        paint(CreateCylinder(name, { diameter: 0.025 * k, height: 0.5 * k, tessellation: 5 }, this.scene), '#4a3423', sx, sy + 0.25 * k, sz);
+        box(0.02 * k, 0.16 * k, 0.28 * k, color, sx, sy + 0.4 * k, sz - 0.14 * k);
+        box(0.021 * k, 0.04 * k, 0.28 * k, '#f2e3b8', sx, sy + 0.36 * k, sz - 0.14 * k);
+      } else if (shape === 'gold') {
+        for (const [x, y, z, d] of [[0.12, 0.2, 0.18, 0.2], [-0.18, 0.16, 0.12, 0.16], [0.02, 0.28, -0.1, 0.18], [0.26, 0.08, -0.08, 0.14]]) {
+          paint(CreateSphere(name, { diameter: d, segments: 2 }, this.scene), '#f1c64a', sx + x, sy + y, sz + z);
+        }
+      } else if (shape === 'berries') {
+        for (let i = 0; i < 9; i++) {
+          const a = i * 2.4;
+          paint(CreateSphere(name, { diameter: 0.07, segments: 2 }, this.scene), i % 3 ? '#b02a4a' : '#d8456a',
+            sx + Math.cos(a) * 0.22, sy + 0.12 + (i % 4) * 0.05, sz + Math.sin(a) * 0.2);
+        }
       } else {
-        box(0.5, 0.42, 0.95, '#806348', 0, 0.46, 0);
-        box(0.24, 0.34, 0.3, '#a78b63', 0, 0.72, 0.48);
-        for (const x of [-0.16, 0.16]) for (const z of [-0.34, 0.34]) box(0.12, 0.44, 0.12, '#65452f', x, 0.22, z);
+        // At: gövde, eğik boyun, baş, yele, kuyruk, ince bacaklar ve toynaklar (önü +z).
+        const coat = '#7a4f2e';
+        const dark = '#3d2617';
+        box(0.36, 0.34, 0.86, coat, 0, 0.5, 0);
+        box(0.3, 0.3, 0.2, coat, 0, 0.52, 0.42);
+        tilted(0.2, 0.42, 0.2, coat, 0, 0.76, 0.52, 0.55);
+        tilted(0.16, 0.16, 0.34, coat, 0, 0.94, 0.7, 0.45);
+        tilted(0.06, 0.38, 0.12, dark, 0, 0.8, 0.44, 0.55);
+        tilted(0.08, 0.36, 0.1, dark, 0, 0.42, -0.5, 0.35);
+        for (const x of [-0.12, 0.12]) for (const z of [-0.32, 0.32]) {
+          box(0.08, 0.36, 0.09, coat, x, 0.2, z);
+          box(0.09, 0.06, 0.1, dark, x, 0.03, z);
+        }
       }
     }
     const merged = Mesh.MergeMeshes(pieces, true, true)!;
@@ -178,10 +222,19 @@ export class Models {
         cone(1.7, 1.7, 5, '#355936', 1.43);
         cone(1.24, 1.45, 5, '#507741', 2.03);
       } else if (entity.type === 'deer') {
-        box(0.42, 0.48, 0.85, '#946140', 0, 0.5, 0);
-        box(0.28, 0.5, 0.27, '#b88b60', 0, 0.75, 0.35);
-        box(0.34, 0.44, 0.12, timber, 0, 0.22, -0.3);
-        box(0.34, 0.44, 0.12, timber, 0, 0.22, 0.3);
+        // Geyik: ince bacaklar, uzun boyun, açık karın, boynuzlar.
+        const hide = '#9a6a42';
+        box(0.26, 0.26, 0.62, hide, 0, 0.5, 0);
+        box(0.2, 0.08, 0.5, '#d9c4a0', 0, 0.38, 0);
+        box(0.12, 0.34, 0.12, hide, 0, 0.72, 0.28);
+        box(0.12, 0.12, 0.24, hide, 0, 0.88, 0.36);
+        box(0.04, 0.05, 0.05, '#2b1d12', 0, 0.86, 0.49);
+        for (const x of [-0.07, 0.07]) {
+          box(0.025, 0.2, 0.025, '#d8cdb4', x, 1.02, 0.3);
+          box(0.025, 0.025, 0.12, '#d8cdb4', x, 1.08, 0.34);
+        }
+        box(0.08, 0.1, 0.05, '#f0e6d2', 0, 0.56, -0.32);
+        for (const x of [-0.08, 0.08]) for (const z of [-0.22, 0.22]) box(0.05, 0.4, 0.05, hide, x, 0.2, z);
       } else {
         const base = entity.type === 'berries' ? '#536b38' : entity.type === 'gold' ? '#b49547' : '#96978b';
         const topper = entity.type === 'berries' ? '#8a3c50' : entity.type === 'gold' ? '#e5c558' : '#c4bca7';

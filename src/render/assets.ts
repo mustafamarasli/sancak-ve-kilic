@@ -21,6 +21,16 @@ function gltf(): Promise<unknown> {
   return loader;
 }
 
+/**
+ * Nature Kit'in turkuaz paleti tarihî haritaya uymaz: malzeme adına göre doğal tonlar (gama uzayı).
+ * Listede olmayan renkler modeldeki gibi kalır.
+ */
+const naturalTones: Record<string, string> = {
+  grass: '#557a30', leafsGreen: '#4d8a34', leafsDark: '#2f6236', leafsFall: '#d4822c',
+  woodBark: '#6e4b30', woodBarkDark: '#523625', woodInner: '#c8a679', woodDark: '#5a3b26', wood: '#8a5a36',
+  dirt: '#7b5b3b', dirtDark: '#5c412a', stone: '#a3a197',
+};
+
 const standard = new WeakMap<Scene, Map<BaseTexture | string, StandardMaterial>>();
 
 /** PBR yerine ışık hesabı ucuz, dokulu standart malzeme (mobil GPU için). */
@@ -29,12 +39,14 @@ function simple(scene: Scene, source: Material | null): StandardMaterial {
   if (!cache) standard.set(scene, cache = new Map());
   const pbr = source as (Material & { albedoTexture?: BaseTexture | null; albedoColor?: Color3 }) | null;
   const texture = pbr?.albedoTexture ?? null;
-  const cacheKey = texture ?? pbr?.albedoColor?.toHexString() ?? 'boş';
+  const tone = !texture && source ? naturalTones[source.name] : undefined;
+  const cacheKey = texture ?? tone ?? pbr?.albedoColor?.toHexString() ?? 'boş';
   let material = cache.get(cacheKey);
   if (!material) {
     material = new StandardMaterial(`model:${typeof cacheKey === 'string' ? cacheKey : texture?.name}`, scene);
     if (texture) material.diffuseTexture = texture;
-    else material.diffuseColor = pbr?.albedoColor ?? Color3.White();
+    // glTF renkleri doğrusal uzayda; standart malzeme gama uzayında bekler.
+    else material.diffuseColor = tone ? Color3.FromHexString(tone) : pbr?.albedoColor?.toGammaSpace() ?? Color3.White();
     material.specularColor = Color3.Black();
     cache.set(cacheKey, material);
   }
@@ -69,8 +81,12 @@ export async function loadTemplate(scene: Scene, base: string, file: string): Pr
     mesh.rotation.setAll(0);
     mesh.scaling.setAll(1);
     mesh.bakeTransformIntoVertices(world);
-    const material = mesh.material instanceof MultiMaterial ? mesh.material.subMaterials[0] ?? null : mesh.material;
-    mesh.material = simple(scene, material);
+    if (mesh.material instanceof MultiMaterial) {
+      // Çok malzemeli parça (ör. gövde + yaprak): her alt malzeme ayrı standart malzemeye çevrilir.
+      const multi = new MultiMaterial(`${file}:çoklu`, scene);
+      multi.subMaterials = mesh.material.subMaterials.map(sub => simple(scene, sub));
+      mesh.material = multi;
+    } else mesh.material = simple(scene, mesh.material);
     meshes.push(mesh);
   }
   if (!meshes.length) throw new Error(`boş model: ${file}`);
