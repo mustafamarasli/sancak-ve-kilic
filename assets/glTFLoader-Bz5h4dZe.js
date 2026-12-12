@@ -1,0 +1,1 @@
+import{i as e,n as t,r as n,t as r}from"./glTFLoader.pure-CMsd0yzu.js";import"./index-dp7x-m2_.js";import{o as i,t as a}from"./glTFFileLoader.pure-7MmxehuC.js";e(),i();export{r as ArrayItem,a as GLTFFileLoader,t as GLTFLoader,n as LoadBoundingInfoFromPositionAccessor,e as RegisterGLTF2Loader};

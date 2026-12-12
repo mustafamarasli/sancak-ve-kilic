@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Sancak ve Kılıç: kalkan zemin, dalgalanan sancak, çapraz kılıç -->
+  <defs>
+    <linearGradient id="zemin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b2a1a"/><stop offset="1" stop-color="#22170d"/>
+    </linearGradient>
+    <linearGradient id="bez" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d63a2f"/><stop offset="1" stop-color="#8f1d17"/>
+    </linearGradient>
+    <linearGradient id="demir" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e9eef2"/><stop offset="1" stop-color="#9aa6b0"/>
+    </linearGradient>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="96" fill="url(#zemin)"/>
+  <rect x="32" y="32" width="448" height="448" rx="82" fill="none" stroke="#c9a24a" stroke-width="10"/>
+  <!-- direk -->
+  <rect x="150" y="88" width="18" height="340" rx="9" fill="#c9a24a"/>
+  <circle cx="159" cy="84" r="16" fill="#e6c46a"/>
+  <!-- sancak bezi -->
+  <path d="M168 108 C240 88 300 136 372 112 L372 248 C300 272 240 224 168 244 Z" fill="url(#bez)"/>
+  <path d="M168 108 C240 88 300 136 372 112 L372 128 C300 152 240 104 168 124 Z" fill="#f05a4a" opacity=".5"/>
+  <!-- bezdeki yıldız -->
+  <path d="M270 150 l10 22 24 2 -18 16 6 24 -22 -13 -22 13 6 -24 -18 -16 24 -2 Z" fill="#f4e3b0"/>
+  <!-- kılıç (çapraz) -->
+  <g transform="rotate(38 300 320)">
+    <path d="M290 170 L310 170 L314 360 L300 384 L286 360 Z" fill="url(#demir)"/>
+    <rect x="262" y="360" width="76" height="16" rx="8" fill="#c9a24a"/>
+    <rect x="292" y="376" width="16" height="50" rx="6" fill="#6b4423"/>
+    <circle cx="300" cy="432" r="12" fill="#e6c46a"/>
+  </g>
+</svg>
