@@ -43,3 +43,30 @@ Proje klasorunun simgesi de ayni logo olmali; Windows desktop.ini icinde goreli 
 - Codex 5 saatlik veya haftalik kotada %98'e ulasirsa CLAUDE_BITIR: kaydet ve Claude'a devret. Claude da bir pencerede %98'e ulasirsa BEKLE: en yakin sifirlanmayi bildir. Sifirlaninca fazi yeniden olc. Bagimsiz test, saglayicinin dogrulanmis kota ve Claude rezerv sinirlarina uyar.
 - **Codex sifirlama hakki:** Codex sifirlama hakki kullanicinin beyaniyla acik ise (`cpanel dengele --sifirlama-hakki ac --not "<neden>"`) tum is Codex'e verilir (mod CODEX_TUKET): Claude kodlamaz, Claude kotasi korunur. Codex %98'e kadar tuketilir; Codex dolunca `cpanel dengele` hakkin kullanilmasi gerektigini bildirir. Pencereler %5 altina dusunce (sifirlama gerceklesti) hak otomatik tuketilmis sayilir ve kota sirasi normal moda doner. Hak yoksa bu madde uygulanmaz.
 - Kota olculemediginde bildir ve ise devam et. Codex gercekten erisilemiyorsa `cpanel dengele --codex-yok "<neden>"` ile 30 dakikalik istisnayi kaydet.
+
+
+## Proje sahibi kurallari (2026-12-12)
+Bu bolum Claude ve Codex icin aynen gecerlidir; tum projelerde (oyun, uygulama, panel, site) uygulanir.
+
+### ClaudePanel sistemi her projede isletilir
+- Tum projelerde ClaudePanel (`cpanel`) sistemi ve yukaridaki K0-K5 kademe calisma prensipleri komple isletilir. Claude ve Codex bu sisteme gore calisir; Claude sistemin isleyisini de gozetir.
+- Kurallarin guncel surumu ana makinedeki ClaudePanel'dedir (`cpanel kurallar`, `config/routing.yaml`). Bu dosyadaki ozet ile ClaudePanel celisirse ClaudePanel'in guncel kurali gecerlidir.
+
+### Logo ve uygulama simgesi (her projede, ilk teslimatta)
+- Projenin konusuna ve temasina uygun, kaliteli ve ozgun bir logo/amblem tasarlanir (yukaridaki zorunlu logo standardina ek olarak).
+- Logo iPhone, Android telefon ve bilgisayarda simge olarak eklenebilir olmali. Web projelerinde en az: `favicon.svg` + `favicon.ico`, `apple-touch-icon.png` (180x180), `icon-192.png`, `icon-512.png` ve maskable surum, `manifest.webmanifest`, `<meta name="theme-color">`.
+- Logo 16-32 px boyutta da okunur olmali; kaynak dosya (tercihen SVG) `assets/branding` altinda saklanir.
+
+### Arayuz: sik, modern, kapsamli
+- Arayuz sik, modern ve kapsamli olur; tekduze (monoton) olmaz.
+- Temaya uygun renk paleti, tipografi ve tutarli bir tasarim dili; mobil oncelikli ve duyarli (telefon, tablet, bilgisayar).
+- Acik/koyu tema, akici gecisler ve mikro animasyonlar; bos, yukleniyor ve hata durumlari icin duzgun ekranlar.
+- Erisilebilirlik: yeterli kontrast, okunur yazi, dokunmaya uygun buton boyutlari. Arayuz dili varsayilan olarak Turkce.
+
+### Ucretsiz saglayicilar ve krediler
+- Logo, gorsel ve tasarim isleri icin bagli MCP connector'larindaki ucretsiz saglayicilar ve ucretsiz krediler kullanilabilir.
+- Ucretli harcama gerektiren her adimda (kredi satin alma, ucretli plan, ucretli API) once kullaniciya sorulur.
+- Kullanilan gorsel ve fontlarin lisansi kullanima uygun olmali.
+
+### Iletisim
+- Kullanici daha once konusulmus bir konuyu tekrar sorarsa once "bunu daha once konusmustuk" diye belirt, sonra cevapla.
